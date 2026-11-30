@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import ResumenCompra from '../componentes/ResumenCompra';
 import TituloSeccion from '../componentes/TituloSeccion';
 import { formatearPrecio, guardarDatos, leerDatos } from '../data/almacenamiento';
+import { validarCuponApi } from '../services/api';
 import '../css/estilos.css'
 import '../css/menu.css'
 import '../css/carrito.css'
@@ -17,14 +18,15 @@ function Carrito() {
     const [cuponActivo, setCuponActivo] = useState(() =>
         leerDatos('cuponActivoMangaVerse', null),
     );
+    const [validandoCupon, setValidandoCupon] = useState(false);
     const [mensaje, setMensaje] = useState('');
     const [tipoMensaje, setTipoMensaje] = useState('danger');
     const subtotal = carrito.reduce((suma, item) => suma + item.precio * item.cantidad, 0);
     const envio = subtotal > 0 ? 3000 : 0;
     const descuento = cuponActivo
-        ? cuponActivo.tipo === 'porcentaje'
+        ? Math.min(subtotal, cuponActivo.tipo === 'porcentaje'
             ? Math.round(subtotal * cuponActivo.valor / 100)
-            : cuponActivo.valor
+            : cuponActivo.valor)
         : 0;
 
     const actualizarCarrito = (nuevoCarrito) => {
@@ -32,34 +34,31 @@ function Carrito() {
         guardarDatos('carritoMangaVerse', nuevoCarrito);
     };
 
-    const aplicarCupon = () => {
+    const aplicarCupon = async () => {
         const codigo = codigoCupon.trim().toUpperCase();
-        const cupon = leerDatos('cuponesMangaVerse', [])
-            .find((item) => item.codigo === codigo);
-        const hoy = new Date().toISOString().slice(0, 10);
-
         if (!codigo) {
             setMensaje('Ingresa un código de descuento.');
-        } else if (!cupon) {
-            setMensaje('El código de descuento no existe.');
-        } else if (cupon.estado !== 'Activo') {
-            setMensaje('Este cupón está inactivo.');
-        } else if (cupon.inicio && hoy < cupon.inicio) {
-            setMensaje(`Este cupón estará vigente desde ${cupon.inicio}.`);
-        } else if (cupon.vencimiento && hoy > cupon.vencimiento) {
-            setMensaje('Este cupón ya venció.');
-        } else {
-            const valor = Number(cupon.descuento.replace(/[^\d]/g, ''));
-            const tipo = cupon.descuento.includes('%') ? 'porcentaje' : 'monto';
-            const descuentoGuardado = { codigo, valor, tipo };
+            setTipoMensaje('danger');
+            return;
+        }
+        setValidandoCupon(true);
+        try {
+            const descuentoValidado = await validarCuponApi(codigo, subtotal);
+            const descuentoGuardado = {
+                codigo: descuentoValidado.codigo,
+                valor: Number(descuentoValidado.valor),
+                tipo: descuentoValidado.tipo,
+            };
             setCuponActivo(descuentoGuardado);
             guardarDatos('cuponActivoMangaVerse', descuentoGuardado);
             setMensaje(`Cupón ${codigo} aplicado.`);
             setTipoMensaje('success');
-            return;
+        } catch (error) {
+            setMensaje(error.message || 'No se pudo validar el cupón.');
+            setTipoMensaje('danger');
+        } finally {
+            setValidandoCupon(false);
         }
-
-        setTipoMensaje('danger');
     };
 
     const procederAlCheckout = () => {
@@ -134,9 +133,14 @@ function Carrito() {
                                     <Form.Group className="cupon-container" controlId="codigo-descuento">
                                         <Form.Label>Introducir código de descuento</Form.Label>
                                         <div className="cupon-input-grupo">
-                                            <Form.Control type="text" placeholder="Introducir código de descuento" value={codigoCupon} onChange={(evento) => setCodigoCupon(evento.target.value)} />
-                                            <Button type="button" variant="dark" className="btn-aplicar-cupon" onClick={aplicarCupon}>
-                                                Aplicar descuento
+                                            <Form.Control type="text" placeholder="Introducir código de descuento" value={codigoCupon} onChange={(evento) => {
+                                                setCodigoCupon(evento.target.value);
+                                                setCuponActivo(null);
+                                                localStorage.removeItem('cuponActivoMangaVerse');
+                                                setMensaje('');
+                                            }} />
+                                            <Button type="button" variant="dark" className="btn-aplicar-cupon" onClick={aplicarCupon} disabled={validandoCupon}>
+                                                {validandoCupon ? 'Validando...' : 'Aplicar descuento'}
                                             </Button>
                                         </div>
                                     </Form.Group>

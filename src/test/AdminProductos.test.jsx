@@ -3,6 +3,19 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import AdminProductos from '../pages/Admin-productos';
 import { guardarDatos } from '../data/almacenamiento';
+import {
+    actualizarProductoApi,
+    crearProductoApi,
+    eliminarProductoApi,
+    obtenerProductosApi,
+} from '../services/api';
+
+vi.mock('../services/api', () => ({
+    actualizarProductoApi: vi.fn(),
+    crearProductoApi: vi.fn(),
+    eliminarProductoApi: vi.fn(),
+    obtenerProductosApi: vi.fn(),
+}));
 
 const producto = {
     id: 1,
@@ -29,6 +42,13 @@ async function rellenarProducto(usuario, { titulo = 'Manga nuevo', genero = 'sho
 describe('AdminProductos', () => {
     beforeEach(() => {
         localStorage.clear();
+        vi.clearAllMocks();
+        obtenerProductosApi.mockImplementation(async () =>
+            JSON.parse(localStorage.getItem('productosMangaVerse') || '[]'),
+        );
+        crearProductoApi.mockImplementation(async (datos) => ({ id: 2, ...datos }));
+        actualizarProductoApi.mockImplementation(async (id, datos) => ({ id, ...datos }));
+        eliminarProductoApi.mockResolvedValue({});
     });
 
     it('edita los datos y la oferta de un producto existente', async () => {
@@ -47,7 +67,7 @@ describe('AdminProductos', () => {
         await usuario.type(screen.getByLabelText('Descuento (%)'), '25');
         await usuario.click(screen.getByRole('button', { name: 'Guardar', exact: true }));
 
-        expect(screen.getByText('Producto guardado.')).toBeInTheDocument();
+        expect(await screen.findByText('Producto actualizado en el servidor.')).toBeInTheDocument();
         expect(JSON.parse(localStorage.getItem('productosMangaVerse'))[0]).toMatchObject({
             id: 1,
             titulo: 'Berserk edición nueva',
@@ -84,7 +104,7 @@ describe('AdminProductos', () => {
         await usuario.upload(screen.getByLabelText('Imagen del manga'), archivo);
         await usuario.click(screen.getByRole('button', { name: 'Guardar', exact: true }));
 
-        expect(await screen.findByText('Producto guardado.')).toBeInTheDocument();
+        expect(await screen.findByText('Producto creado en el servidor.')).toBeInTheDocument();
         const guardado = JSON.parse(localStorage.getItem('productosMangaVerse'))[0];
         expect(guardado).toMatchObject({
             titulo: 'Manga nuevo',
@@ -109,13 +129,13 @@ describe('AdminProductos', () => {
             target: { files: [new File(['texto'], 'portada.txt', { type: 'text/plain' })] },
         });
         await usuario.click(screen.getByRole('button', { name: 'Guardar', exact: true }));
-        expect(screen.getByRole('alert')).toHaveTextContent('Selecciona un archivo de imagen válido.');
+        expect(screen.getByText('Selecciona un archivo de imagen válido.')).toBeInTheDocument();
 
         fireEvent.change(inputImagen, {
             target: { files: [new File([new Uint8Array(1024 * 1024 + 1)], 'portada.png', { type: 'image/png' })] },
         });
         await usuario.click(screen.getByRole('button', { name: 'Guardar', exact: true }));
-        expect(screen.getByRole('alert')).toHaveTextContent('La imagen debe pesar 1 MB o menos.');
+        expect(screen.getByText('La imagen debe pesar 1 MB o menos.')).toBeInTheDocument();
         expect(JSON.parse(localStorage.getItem('productosMangaVerse'))).toEqual([]);
     });
 

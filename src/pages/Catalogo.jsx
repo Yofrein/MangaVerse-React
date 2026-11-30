@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { Col, Container, Row } from 'react-bootstrap';
+import { useEffect, useState } from 'react';
+import { Alert, Col, Container, Row } from 'react-bootstrap';
 import { useSearchParams } from 'react-router-dom';
-import { agregarAlCarrito, calcularPrecioOferta, obtenerGeneros, obtenerProductos } from '../data/almacenamiento';
+import { agregarAlCarrito, calcularPrecioOferta, guardarDatos, obtenerGeneros, obtenerProductos } from '../data/almacenamiento';
+import { obtenerProductosApi } from '../services/api';
 import FiltroCatalogo from '../componentes/FiltroCatalogo';
 import MensajeVacio from '../componentes/MensajeVacio';
 import TarjetaManga from '../componentes/TarjetaManga';
@@ -12,12 +13,38 @@ import '../css/catalogo.css';
 
 function Catalogo() {
     const [parametros] = useSearchParams();
-    const [mangas] = useState(() => obtenerProductos());
+    const [mangas, setMangas] = useState(() => obtenerProductos());
+    const [errorApi, setErrorApi] = useState('');
     const termino = (parametros.get('buscar') || '').toLocaleLowerCase('es');
     const [genero, setGenero] = useState('');
     const [editorial, setEditorial] = useState('');
     const [rangoPrecio, setRangoPrecio] = useState('');
     const [autor, setAutor] = useState('');
+
+    useEffect(() => {
+        let activo = true;
+        obtenerProductosApi()
+            .then((lista) => {
+                if (!activo || !Array.isArray(lista)) return;
+                const normalizados = lista.map((p) => ({
+                    ...p,
+                    titulo: p.titulo || p.nombre || '',
+                    img: p.img || p.imagen || '',
+                    imagen: p.imagen || p.img || '',
+                    stock: Number(p.stock) || 0,
+                    ofertaActiva: Boolean(p.ofertaActiva),
+                    descuentoPorcentaje: Number(p.descuentoPorcentaje) || 0,
+                }));
+                setMangas(normalizados);
+                guardarDatos('productosMangaVerse', normalizados);
+            })
+            .catch((error) => {
+                if (activo) setErrorApi(error.message || 'No se pudo actualizar el catálogo desde el servidor.');
+            });
+        return () => {
+            activo = false;
+        };
+    }, []);
 
     const cumplePrecio = (precio) => {
         if (rangoPrecio === '') return true;
@@ -83,6 +110,7 @@ function Catalogo() {
     return (
         <>
             <TituloSeccion>Catálogo</TituloSeccion>
+            {errorApi && <Alert variant="warning" role="status">{errorApi} Se muestran los datos guardados localmente.</Alert>}
             
             <main className="seccion-catalogo">
                 <Container fluid>

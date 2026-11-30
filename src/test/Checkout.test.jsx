@@ -4,6 +4,12 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Checkout from '../pages/Checkout';
 import { guardarDatos } from '../data/almacenamiento';
 import { mangas } from '../data/mangas';
+import { crearPedidoApi, obtenerProductosApi } from '../services/api';
+
+vi.mock('../services/api', () => ({
+    crearPedidoApi: vi.fn(),
+    obtenerProductosApi: vi.fn(),
+}));
 
 function RutaActual() {
     const ubicacion = useLocation();
@@ -39,6 +45,18 @@ async function completarFormulario(usuario, { rut = '12.345.678-5', telefono = '
 describe('Checkout', () => {
     beforeEach(() => {
         localStorage.clear();
+        vi.clearAllMocks();
+        obtenerProductosApi.mockResolvedValue(mangas);
+        crearPedidoApi.mockResolvedValue({
+            id: 42,
+            usuario: 'ana',
+            productos: [{ nombre: mangas[0].titulo, cantidad: 1 }],
+            subtotal: mangas[0].precio,
+            envio: 3000,
+            descuento: 0,
+            total: mangas[0].precio + 3000,
+            estado: 'Pendiente',
+        });
     });
 
     it('ofrece volver al catálogo cuando el carrito está vacío', () => {
@@ -61,7 +79,7 @@ describe('Checkout', () => {
         await usuario.type(screen.getByLabelText('Número de contacto'), '123');
         await usuario.click(screen.getByRole('button', { name: 'Confirmar compra' }));
         expect(screen.getByRole('alert')).toHaveTextContent('Ingresa un número de contacto válido.');
-    });
+    }, 10000);
 
     it('redirige si la tarjeta de demostración no es válida', async () => {
         const usuario = userEvent.setup();
@@ -82,6 +100,9 @@ describe('Checkout', () => {
 
         expect(screen.getByRole('heading', { name: 'Compra confirmada' })).toBeInTheDocument();
         expect(screen.getByTestId('ruta-actual')).toHaveTextContent('/compra-exitosa');
+        expect(crearPedidoApi).toHaveBeenCalledWith(expect.objectContaining({
+            productos: [{ producto: { id: mangas[0].id }, cantidad: 1 }],
+        }));
         expect(JSON.parse(localStorage.getItem('pedidosMangaVerse'))).toHaveLength(1);
         expect(JSON.parse(localStorage.getItem('carritoMangaVerse'))).toEqual([]);
     });

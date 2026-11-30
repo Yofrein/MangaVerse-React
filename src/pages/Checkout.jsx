@@ -46,8 +46,9 @@ function Checkout() {
             : Number(cuponActivo.valor)
         : 0;
     const [mensaje, setMensaje] = useState('');
+    const [procesando, setProcesando] = useState(false);
 
-    const confirmarCompra = (evento) => {
+    const confirmarCompra = async (evento) => {
         evento.preventDefault();
         if (carrito.length === 0) {
             navegar('/carrito');
@@ -72,14 +73,27 @@ function Checkout() {
             return;
         }
 
-        registrarPedido({
-            carrito,
-            subtotal,
-            envio,
-            descuento,
-            region: datos.get('region'),
-        });
-        navegar('/compra-exitosa');
+        setProcesando(true);
+        setMensaje('');
+
+        try {
+            await registrarPedido({
+                carrito,
+                subtotal,
+                envio,
+                descuento,
+                region: datos.get('region'),
+                direccion: datos.get('direccion').trim(),
+                telefono,
+                rut,
+                codigoCupon: cuponActivo?.codigo || null,
+            });
+            navegar('/compra-exitosa');
+        } catch (error) {
+            setMensaje(error.message || 'No se pudo procesar el pedido en el servidor.');
+        } finally {
+            setProcesando(false);
+        }
     };
 
     if (carrito.length === 0) {
@@ -201,7 +215,9 @@ function Checkout() {
                                             </Col>
                                         </Row>
                                         <div className="checkout-acciones">
-                                            <Button type="submit" variant="dark">Confirmar compra</Button>
+                                            <Button type="submit" variant="dark" disabled={procesando}>
+                                                {procesando ? 'Procesando compra...' : 'Confirmar compra'}
+                                            </Button>
                                             <Link to="/carrito">Volver al carrito</Link>
                                         </div>
                                     </Form>

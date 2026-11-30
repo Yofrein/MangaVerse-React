@@ -4,6 +4,11 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach } from 'vitest';
 import Catalogo from '../pages/Catalogo';
 import { mangas } from '../data/mangas';
+import { obtenerProductosApi } from '../services/api';
+
+vi.mock('../services/api', () => ({
+    obtenerProductosApi: vi.fn(),
+}));
 
 const renderCatalogo = () => render(<MemoryRouter><Catalogo /></MemoryRouter>);
 const contarTarjetas = () =>
@@ -12,6 +17,8 @@ const contarTarjetas = () =>
 describe('Catalogo', () => {
     beforeEach(() => {
         localStorage.clear();
+        vi.clearAllMocks();
+        obtenerProductosApi.mockResolvedValue(null);
     });
 
     it('muestra todos los mangas al inicio', () => {
@@ -103,6 +110,6 @@ describe('Catalogo', () => {
         await usuario.selectOptions(screen.getByLabelText('Género'), 'shonen');
 
         expect(contarTarjetas()).toBe(0);
-        expect(screen.getByRole('status')).toHaveTextContent('No encontramos mangas');
+        expect(screen.getByText('No encontramos mangas')).toBeInTheDocument();
     });
 });

@@ -1,41 +1,59 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import { guardarDatos, leerDatos, obtenerCuentaActiva } from '../data/almacenamiento';
+import { actualizarMiCuentaApi, obtenerMiCuentaApi } from '../services/api';
 import CerrarSesion from '../componentes/CerrarSesion';
 import '../css/estilos.css'
 import '../css/menu.css'
 import '../css/mi-cuenta.css'
 
 function MiCuenta() {
-    const cuenta = obtenerCuentaActiva();
+    const [cuenta, setCuenta] = useState(null);
     const [mensaje, setMensaje] = useState('');
-    const cuentas = leerDatos('cuentasMangaVerse', []);
+    const [tipoMensaje, setTipoMensaje] = useState('success');
+    const [cargando, setCargando] = useState(true);
+    const [guardando, setGuardando] = useState(false);
 
-    const actualizarCuenta = (evento) => {
+    useEffect(() => {
+        let activo = true;
+        obtenerMiCuentaApi()
+            .then((perfil) => {
+                if (activo) setCuenta(perfil);
+            })
+            .catch((error) => {
+                if (!activo) return;
+                setTipoMensaje('danger');
+                setMensaje(error.message || 'No se pudo cargar tu perfil.');
+            })
+            .finally(() => {
+                if (activo) setCargando(false);
+            });
+        return () => {
+            activo = false;
+        };
+    }, []);
+
+    const actualizarCuenta = async (evento) => {
         evento.preventDefault();
         const datos = new FormData(evento.currentTarget);
-        const usuario = datos.get('usuario').trim();
-        const correo = datos.get('correo').trim();
-        const usuarioOcupado = cuentas.some((item) =>
-            item.usuario.toLowerCase() === usuario.toLowerCase() && item.usuario !== cuenta.usuario,
-        );
-
-        if (usuarioOcupado) {
-            setMensaje('Ese nombre de usuario ya está en uso.');
-            return;
+        setGuardando(true);
+        setMensaje('');
+        try {
+            const cuentaActualizada = await actualizarMiCuentaApi({
+                nombre: datos.get('nombre').trim(),
+                apellido: datos.get('apellido').trim(),
+                email: datos.get('correo').trim(),
+                fecha: datos.get('fecha'),
+            });
+            setCuenta(cuentaActualizada);
+            setTipoMensaje('success');
+            setMensaje('Datos actualizados correctamente.');
+        } catch (error) {
+            setTipoMensaje('danger');
+            setMensaje(error.message || 'No se pudieron guardar los cambios.');
+        } finally {
+            setGuardando(false);
         }
-
-        const cuentaActualizada = { ...cuenta, usuario, correo };
-        guardarDatos('cuentasMangaVerse', cuentas.map((item) =>
-            item.usuario === cuenta.usuario ? cuentaActualizada : item,
-        ));
-        const cuentaRegistrada = leerDatos('cuentaRegistrada', null);
-        if (cuentaRegistrada?.usuario === cuenta.usuario) {
-            guardarDatos('cuentaRegistrada', cuentaActualizada);
-        }
-        localStorage.setItem('usuarioMangaVerse', usuario);
-        setMensaje('Datos actualizados correctamente.');
     };
 
     return (
@@ -62,39 +80,82 @@ function MiCuenta() {
                             <h2>Detalles de tu cuenta</h2>
                             <p>Información de tu perfil personal y datos de contacto.</p>
                             {/* Contenedor para alertas dinámicas */}
-                            {mensaje && <Alert id="alerta-box" variant={mensaje.startsWith('Ese') ? 'danger' : 'success'} role="status">{mensaje}</Alert>}
+                            {mensaje && <Alert id="alerta-box" variant={tipoMensaje} role="status">{mensaje}</Alert>}
                         </div>
 
                         <div className="cuenta-tabla-container">
                             <form id="form-actualizar-cuenta" className="form-contenedor-perfil" onSubmit={actualizarCuenta}>
 
                                 <div className="form-grupo-perfil">
-                                    <label>Nombre</label>
-                                    <input type="text" id="cuenta-nombre" value={cuenta?.nombre || ''} disabled readOnly />
+                                    <label htmlFor="cuenta-nombre">Nombre</label>
+                                    <input
+                                        type="text"
+                                        id="cuenta-nombre"
+                                        name="nombre"
+                                        value={cuenta?.nombre || ''}
+                                        onChange={(evento) => setCuenta({ ...cuenta, nombre: evento.target.value })}
+                                        maxLength={255}
+                                        required
+                                        disabled={cargando || guardando || !cuenta}
+                                    />
                                 </div>
 
                                 <div className="form-grupo-perfil">
-                                    <label>Apellido</label>
-                                    <input type="text" id="cuenta-apellido" value={cuenta?.apellido || ''} disabled readOnly />
+                                    <label htmlFor="cuenta-apellido">Apellido</label>
+                                    <input
+                                        type="text"
+                                        id="cuenta-apellido"
+                                        name="apellido"
+                                        value={cuenta?.apellido || ''}
+                                        onChange={(evento) => setCuenta({ ...cuenta, apellido: evento.target.value })}
+                                        maxLength={255}
+                                        required
+                                        disabled={cargando || guardando || !cuenta}
+                                    />
                                 </div>
 
                                 <div className="form-grupo-perfil">
-                                    <label>Nombre de usuario</label>
-                                    <input type="text" id="cuenta-usuario" name="usuario" defaultValue={cuenta?.usuario || ''} required />
+                                    <label htmlFor="cuenta-usuario">Nombre de usuario</label>
+                                    <input
+                                        type="text"
+                                        id="cuenta-usuario"
+                                        value={cuenta?.username || ''}
+                                        readOnly
+                                        disabled={cargando || !cuenta}
+                                    />
                                 </div>
 
                                 <div className="form-grupo-perfil">
-                                    <label>Correo electrónico</label>
-                                    <input type="email" id="cuenta-correo" name="correo" defaultValue={cuenta?.correo || ''} required />
+                                    <label htmlFor="cuenta-correo">Correo electrónico</label>
+                                    <input
+                                        type="email"
+                                        id="cuenta-correo"
+                                        name="correo"
+                                        value={cuenta?.email || ''}
+                                        onChange={(evento) => setCuenta({ ...cuenta, email: evento.target.value })}
+                                        maxLength={255}
+                                        required
+                                        disabled={cargando || guardando || !cuenta}
+                                    />
                                 </div>
 
                                 <div className="form-grupo-perfil">
-                                    <label>Fecha de nacimiento</label>
-                                    <input type="date" id="cuenta-fecha" value={cuenta?.fecha || ''} disabled readOnly />
+                                    <label htmlFor="cuenta-fecha">Fecha de nacimiento</label>
+                                    <input
+                                        type="date"
+                                        id="cuenta-fecha"
+                                        name="fecha"
+                                        value={cuenta?.fecha || ''}
+                                        onChange={(evento) => setCuenta({ ...cuenta, fecha: evento.target.value })}
+                                        required
+                                        disabled={cargando || guardando || !cuenta}
+                                    />
                                 </div>
 
                                 <div>
-                                    <button type="submit" className="btn-guardar-perfil">Guardar Cambios</button>
+                                    <button type="submit" className="btn-guardar-perfil" disabled={cargando || guardando || !cuenta}>
+                                        {guardando ? 'Guardando...' : 'Guardar Cambios'}
+                                    </button>
                                 </div>
 
                             </form>

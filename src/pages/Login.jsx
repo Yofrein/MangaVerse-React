@@ -1,46 +1,48 @@
 import { useState } from 'react';
 import { Container, Row, Col, Form, Button } from 'react-bootstrap';
-import { Link, useNavigate } from 'react-router-dom';
-import { inicializarAdministrador, leerDatos } from '../data/almacenamiento';
-import '../css/estilos.css'
-import '../css/menu.css'
-import '../css/login.css'
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { loginApi } from '../services/api';
+import '../css/estilos.css';
+import '../css/menu.css';
+import '../css/login.css';
 
 function Login() {
     const navegar = useNavigate();
+    const ubicacion = useLocation();
     const [usuario, setUsuario] = useState('');
     const [password, setPassword] = useState('');
     const [mensaje, setMensaje] = useState('');
+    const [cargando, setCargando] = useState(false);
 
-    const iniciarSesion = (evento) => {
+    const iniciarSesion = async (evento) => {
         evento.preventDefault();
-        inicializarAdministrador();
-        const cuentas = leerDatos('cuentasMangaVerse', []);
-        let cuenta = cuentas.find((item) =>
-            item.usuario.toLowerCase() === usuario.trim().toLowerCase() && item.pass === password,
-        );
-        if (!cuenta) {
-            const registrada = leerDatos('cuentaRegistrada', null);
-            if (registrada?.usuario.toLowerCase() === usuario.trim().toLowerCase()
-                && registrada.pass === password) {
-                cuenta = registrada;
-            }
-        }
+        setMensaje('');
+        setCargando(true);
 
-        if (!cuenta) {
-            setMensaje('Usuario o contraseña incorrectos. Intenta nuevamente.');
-            return;
-        }
+        try {
+            const respuesta = await loginApi(usuario.trim(), password);
+            const rolNormalizado = (respuesta.rol || 'CLIENTE').toUpperCase();
 
-        localStorage.setItem('usuarioMangaVerse', cuenta.usuario);
-        navegar(cuenta.rol === 'admin' ? '/admin-dashboard' : '/mi-cuenta');
+            localStorage.setItem('tokenMangaVerse', respuesta.token);
+            localStorage.setItem('usuarioMangaVerse', respuesta.username || usuario.trim());
+            localStorage.setItem('rolMangaVerse', rolNormalizado);
+
+            navegar(
+                ubicacion.state?.from?.pathname
+                    || (rolNormalizado === 'ADMIN' ? '/admin-dashboard' : '/mi-cuenta'),
+                { replace: true },
+            );
+        } catch (error) {
+            setMensaje(error.message || 'Usuario o contraseña incorrectos. Intenta nuevamente.');
+        } finally {
+            setCargando(false);
+        }
     };
 
     return (
         <main className="login-contenedor d-flex align-items-center py-5">
             <Container>
                 <Row className="g-0 bg-white rounded-3 shadow overflow-hidden">
-
                     <Col md={6} className="login-imagen d-flex justify-content-center align-items-center p-4">
                         <img src="img/Logo.png" alt="MangaVerse Logo" className="login-logo" />
                     </Col>
@@ -54,16 +56,28 @@ function Login() {
                         <Form id="form-login" onSubmit={iniciarSesion}>
                             <Form.Group className="mb-3" controlId="usuario">
                                 <Form.Label>Nombre de usuario</Form.Label>
-                                <Form.Control type="text" placeholder="Ej: JeanToFranku" value={usuario} onChange={(evento) => setUsuario(evento.target.value)} required />
+                                <Form.Control
+                                    type="text"
+                                    placeholder="Ej: JeanToFranku"
+                                    value={usuario}
+                                    onChange={(evento) => setUsuario(evento.target.value)}
+                                    required
+                                />
                             </Form.Group>
 
                             <Form.Group className="mb-3" controlId="password">
                                 <Form.Label>Contraseña</Form.Label>
-                                <Form.Control type="password" placeholder="••••••••" value={password} onChange={(evento) => setPassword(evento.target.value)} required />
+                                <Form.Control
+                                    type="password"
+                                    placeholder="••••••••"
+                                    value={password}
+                                    onChange={(evento) => setPassword(evento.target.value)}
+                                    required
+                                />
                             </Form.Group>
 
-                            <Button type="submit" variant="dark" className="w-100">
-                                Ingresar
+                            <Button type="submit" variant="dark" className="w-100" disabled={cargando}>
+                                {cargando ? 'Ingresando...' : 'Ingresar'}
                             </Button>
 
                             <p className="texto-registro">
@@ -74,7 +88,7 @@ function Login() {
                 </Row>
             </Container>
         </main>
-    )
+    );
 }
 
-export default Login
+export default Login;

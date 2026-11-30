@@ -1,10 +1,11 @@
 import { useNavigate } from 'react-router-dom';
+import { limpiarSesionActiva } from '../data/almacenamiento';
 
 function CerrarSesion() {
     const navegar = useNavigate();
 
     const cerrarSesion = () => {
-        localStorage.removeItem('usuarioMangaVerse');
+        limpiarSesionActiva();
         navegar('/login');
     };
 

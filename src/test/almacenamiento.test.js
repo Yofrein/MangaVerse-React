@@ -3,8 +3,8 @@ import {
     calcularPrecioOferta,
     formatearPrecio,
     guardarDatos,
-    inicializarAdministrador,
     leerDatos,
+    limpiarSesionActiva,
     obtenerCuentaActiva,
     obtenerGeneros,
     obtenerProductos,
@@ -46,18 +46,17 @@ describe('almacenamiento', () => {
         expect(calcularPrecioOferta({ precio: 10000, ofertaActiva: true, descuentoPorcentaje: 100 })).toBe(10000);
     });
 
-    it('resuelve la cuenta activa desde cuentas registradas o desde el registro reciente', () => {
+    it('resuelve y limpia la cuenta activa desde la sesión persistida', () => {
         expect(obtenerCuentaActiva()).toBeNull();
         localStorage.setItem('usuarioMangaVerse', 'ana');
         expect(obtenerCuentaActiva()).toBeNull();
 
-        guardarDatos('cuentasMangaVerse', [{ usuario: 'ana', rol: 'cliente' }]);
-        expect(obtenerCuentaActiva()).toEqual({ usuario: 'ana', rol: 'cliente' });
+        localStorage.setItem('tokenMangaVerse', 'token');
+        expect(obtenerCuentaActiva()).toEqual({ usuario: 'ana', username: 'ana', rol: 'CLIENTE' });
+        localStorage.setItem('rolMangaVerse', 'ADMIN');
+        expect(obtenerCuentaActiva().rol).toBe('ADMIN');
 
-        localStorage.removeItem('cuentasMangaVerse');
-        guardarDatos('cuentaRegistrada', { usuario: 'ana', rol: 'cliente' });
-        expect(obtenerCuentaActiva()).toEqual({ usuario: 'ana', rol: 'cliente' });
-        guardarDatos('cuentaRegistrada', { usuario: 'otra', rol: 'cliente' });
+        limpiarSesionActiva();
         expect(obtenerCuentaActiva()).toBeNull();
     });
 
@@ -106,20 +105,10 @@ describe('almacenamiento', () => {
         expect(obtenerProductos()[0].precio).toBe(mangas[0].precio);
     });
 
-    it('inicializa la cuenta administradora solo si aún no existe', () => {
-        inicializarAdministrador();
-        expect(leerDatos('cuentasMangaVerse', [])).toEqual([
-            expect.objectContaining({ usuario: 'admin', rol: 'admin' }),
-        ]);
-        guardarDatos('cuentasMangaVerse', [{ usuario: 'admin', rol: 'admin' }]);
-        inicializarAdministrador();
-        expect(leerDatos('cuentasMangaVerse', [])).toHaveLength(1);
-    });
-
     it('agrega productos, actualiza cantidades y conserva el precio original cuando hay oferta', () => {
         const eventos = vi.fn();
         window.addEventListener('mangaverse:carrito-actualizado', eventos);
-        const manga = { titulo: 'Berserk', precio: 10000, imagen: '/berserk.jpg', ofertaActiva: true, descuentoPorcentaje: 20 };
+        const manga = { id: 8, titulo: 'Berserk', precio: 10000, imagen: '/berserk.jpg', ofertaActiva: true, descuentoPorcentaje: 20 };
 
         agregarAlCarrito(manga);
         expect(leerDatos('carritoMangaVerse', [])[0]).toMatchObject({
@@ -127,6 +116,7 @@ describe('almacenamiento', () => {
             precio: 8000,
             precioOriginal: 10000,
             cantidad: 1,
+            productoId: 8,
         });
         agregarAlCarrito({ ...manga, titulo: 'BERSERK', ofertaActiva: false });
 

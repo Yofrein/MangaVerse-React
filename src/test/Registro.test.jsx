@@ -2,6 +2,11 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Registro from '../pages/Registro';
+import { registerApi } from '../services/api';
+
+vi.mock('../services/api', () => ({
+    registerApi: vi.fn(),
+}));
 
 function RutaActual() {
     const ubicacion = useLocation();
@@ -34,6 +39,7 @@ async function completarRegistro(usuario, { nombreUsuario = 'ana', password = 'c
 describe('Registro', () => {
     beforeEach(() => {
         localStorage.clear();
+        vi.clearAllMocks();
     });
 
     it('muestra un error cuando las contraseñas no coinciden', async () => {
@@ -43,28 +49,29 @@ describe('Registro', () => {
         expect(screen.getByRole('status')).toHaveTextContent('Las contraseñas no coinciden.');
     });
 
-    it('evita registrar un nombre de usuario ya existente sin distinguir mayúsculas', async () => {
+    it('muestra el conflicto de nombre de usuario devuelto por la API', async () => {
+        registerApi.mockRejectedValue(new Error('El nombre de usuario ya existe'));
         const usuario = userEvent.setup();
-        localStorage.setItem('cuentasMangaVerse', JSON.stringify([{ usuario: 'Ana' }]));
         renderRegistro();
         await completarRegistro(usuario, { nombreUsuario: 'ana' });
-        expect(screen.getByRole('status')).toHaveTextContent('El nombre de usuario ya está registrado.');
+        expect(await screen.findByRole('status')).toHaveTextContent('El nombre de usuario ya existe');
     });
 
-    it('guarda una cuenta nueva y programa la navegación al inicio de sesión', async () => {
+    it('envía los datos de registro a la API y navega al inicio de sesión', async () => {
+        registerApi.mockResolvedValue({ mensaje: 'Usuario registrado exitosamente' });
         const usuario = userEvent.setup();
         renderRegistro();
         await completarRegistro(usuario);
 
         expect(screen.getByRole('status')).toHaveTextContent('¡Cuenta creada!');
-        expect(JSON.parse(localStorage.getItem('cuentasMangaVerse'))[0]).toMatchObject({
+        expect(registerApi).toHaveBeenCalledWith(expect.objectContaining({
             nombre: 'Ana',
             apellido: 'Manga',
-            usuario: 'ana',
-            correo: 'ana@example.com',
-            rol: 'cliente',
-        });
-        expect(JSON.parse(localStorage.getItem('cuentaRegistrada'))).toMatchObject({ usuario: 'ana' });
+            username: 'ana',
+            email: 'ana@example.com',
+            fecha: '2000-01-01',
+            password: 'clave123',
+        }));
         expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
     });
 });

@@ -1,11 +1,16 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import RutaPrivada from '../componentes/RutaPrivada';
-import { guardarDatos } from '../data/almacenamiento';
+import { obtenerMiCuentaApi } from '../services/api';
+
+vi.mock('../services/api', () => ({
+    obtenerMiCuentaApi: vi.fn(),
+}));
 
 describe('RutaPrivada', () => {
     beforeEach(() => {
         localStorage.clear();
+        vi.clearAllMocks();
     });
 
     const renderRuta = (rol) => render(
@@ -24,19 +29,23 @@ describe('RutaPrivada', () => {
         expect(screen.getByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
     });
 
-    it('permite el acceso cuando el rol requerido coincide', () => {
+    it('restaura el rol de administrador desde el servidor después de recargar', async () => {
+        obtenerMiCuentaApi.mockResolvedValue({ username: 'admin', rol: 'ADMIN' });
         localStorage.setItem('usuarioMangaVerse', 'admin');
-        guardarDatos('cuentasMangaVerse', [{ usuario: 'admin', rol: 'admin' }]);
+        localStorage.setItem('tokenMangaVerse', 'jwt');
+        localStorage.setItem('rolMangaVerse', 'CLIENTE');
 
         renderRuta('admin');
-        expect(screen.getByRole('heading', { name: 'Contenido privado' })).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: 'Contenido privado' })).toBeInTheDocument();
+        expect(localStorage.getItem('rolMangaVerse')).toBe('ADMIN');
     });
 
-    it('redirige cuando la cuenta no tiene el rol requerido', () => {
+    it('redirige cuando el servidor confirma que la cuenta no tiene el rol requerido', async () => {
+        obtenerMiCuentaApi.mockResolvedValue({ username: 'cliente', rol: 'CLIENTE' });
         localStorage.setItem('usuarioMangaVerse', 'cliente');
-        guardarDatos('cuentasMangaVerse', [{ usuario: 'cliente', rol: 'cliente' }]);
+        localStorage.setItem('tokenMangaVerse', 'jwt');
 
         renderRuta('admin');
-        expect(screen.getByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
     });
 });
