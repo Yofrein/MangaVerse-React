@@ -17,6 +17,12 @@ export function guardarDatos(clave, valor) {
     localStorage.setItem(clave, JSON.stringify(valor));
 }
 
+export function limpiarSesionActiva() {
+    localStorage.removeItem('tokenMangaVerse');
+    localStorage.removeItem('usuarioMangaVerse');
+    localStorage.removeItem('rolMangaVerse');
+}
+
 export function obtenerGeneros() {
     const generosGuardados = leerDatos('generosMangaVerse', []);
     const generos = [...generosIniciales, ...(Array.isArray(generosGuardados) ? generosGuardados : [])];
@@ -44,12 +50,15 @@ export function calcularPrecioOferta(producto) {
 
 export function obtenerCuentaActiva() {
     const usuarioActivo = localStorage.getItem('usuarioMangaVerse');
-    if (!usuarioActivo) return null;
+    const token = localStorage.getItem('tokenMangaVerse');
+    if (!usuarioActivo || !token) return null;
 
-    const cuenta = leerDatos('cuentasMangaVerse', [])
-        .find((item) => item.usuario === usuarioActivo);
-    const cuentaRegistrada = leerDatos('cuentaRegistrada', null);
-    return cuenta || (cuentaRegistrada?.usuario === usuarioActivo ? cuentaRegistrada : null);
+    const rol = (localStorage.getItem('rolMangaVerse') || 'CLIENTE').toUpperCase();
+    return {
+        usuario: usuarioActivo,
+        username: usuarioActivo,
+        rol,
+    };
 }
 
 export function obtenerProductos() {
@@ -120,22 +129,6 @@ export function obtenerProductos() {
     return productosIniciales;
 }
 
-export function inicializarAdministrador() {
-    const cuentas = leerDatos('cuentasMangaVerse', []);
-    if (cuentas.some((cuenta) => cuenta.usuario === 'admin')) return;
-
-    cuentas.push({
-        nombre: 'Administrador',
-        apellido: 'MangaVerse',
-        usuario: 'admin',
-        pass: 'admin123',
-        correo: 'admin@mangaverse.cl',
-        fecha: '2026-01-01',
-        rol: 'admin',
-    });
-    guardarDatos('cuentasMangaVerse', cuentas);
-}
-
 export function agregarAlCarrito(manga) {
     const carrito = leerDatos('carritoMangaVerse', []);
     const precio = calcularPrecioOferta(manga);
@@ -146,6 +139,7 @@ export function agregarAlCarrito(manga) {
 
     if (item) {
         item.cantidad += 1;
+        item.productoId = manga.id ?? item.productoId;
         item.precio = precio;
         if (tieneOferta) {
             item.precioOriginal = Number(manga.precio);
@@ -154,6 +148,7 @@ export function agregarAlCarrito(manga) {
         }
     } else {
         const nuevoItem = {
+            productoId: manga.id,
             nombre: manga.titulo,
             precio,
             imagen: manga.imagen || manga.img,

@@ -1,43 +1,44 @@
 import { useState } from 'react';
 import { Alert } from 'react-bootstrap';
-import { guardarDatos, leerDatos, obtenerCuentaActiva } from '../data/almacenamiento';
+import { cambiarContrasenaApi } from '../services/api';
 import CerrarSesion from '../componentes/CerrarSesion';
 import '../css/estilos.css'
 import '../css/menu.css'
 import '../css/mi-cuenta.css'
 
 function MiCuentaContraseña() {
-    const cuenta = obtenerCuentaActiva();
     const [mensaje, setMensaje] = useState('');
     const [exito, setExito] = useState(false);
+    const [guardando, setGuardando] = useState(false);
 
-    const cambiarPassword = (evento) => {
+    const cambiarPassword = async (evento) => {
         evento.preventDefault();
-        const datos = new FormData(evento.currentTarget);
+        const formulario = evento.currentTarget;
+        const datos = new FormData(formulario);
         const actual = datos.get('actual');
         const nueva = datos.get('nueva');
-        if (actual !== cuenta.pass) {
-            setExito(false);
-            setMensaje('La contraseña actual es incorrecta.');
-            return;
-        }
         if (nueva !== datos.get('confirmar')) {
             setExito(false);
             setMensaje('Las nuevas contraseñas no coinciden.');
             return;
         }
 
-        const cuentas = leerDatos('cuentasMangaVerse', []);
-        const actualizada = { ...cuenta, pass: nueva };
-        guardarDatos('cuentasMangaVerse', cuentas.map((item) =>
-            item.usuario === cuenta.usuario ? actualizada : item,
-        ));
-        const cuentaRegistrada = leerDatos('cuentaRegistrada', null);
-        if (cuentaRegistrada?.usuario === cuenta.usuario) {
-            guardarDatos('cuentaRegistrada', actualizada);
+        setGuardando(true);
+        setMensaje('');
+        try {
+            const respuesta = await cambiarContrasenaApi({
+                currentPassword: actual,
+                newPassword: nueva,
+            });
+            setExito(true);
+            setMensaje(respuesta?.mensaje || 'Contraseña actualizada correctamente.');
+            formulario.reset();
+        } catch (error) {
+            setExito(false);
+            setMensaje(error.message || 'No se pudo actualizar la contraseña.');
+        } finally {
+            setGuardando(false);
         }
-        setExito(true);
-        setMensaje('Contraseña actualizada correctamente.');
     };
 
     return (
@@ -72,22 +73,24 @@ function MiCuentaContraseña() {
                 <form id="form-cambiar-password" className="form-contenedor-perfil" onSubmit={cambiarPassword}>
                     
                     <div className="form-grupo-perfil">
-                        <label>Contraseña antigua</label>
-                        <input type="password" id="pass-antigua" name="actual" placeholder="Ingresa tu contraseña actual" required />
+                        <label htmlFor="pass-antigua">Contraseña antigua</label>
+                        <input type="password" id="pass-antigua" name="actual" autoComplete="current-password" required disabled={guardando} />
                     </div>
 
                     <div className="form-grupo-perfil">
-                        <label>Contraseña nueva</label>
-                        <input type="password" id="pass-nueva" name="nueva" placeholder="Ingresa tu nueva contraseña" required />
+                        <label htmlFor="pass-nueva">Contraseña nueva</label>
+                        <input type="password" id="pass-nueva" name="nueva" autoComplete="new-password" minLength={8} maxLength={72} required disabled={guardando} />
                     </div>
 
                     <div className="form-grupo-perfil">
-                        <label>Confirmar contraseña nueva</label>
-                        <input type="password" id="pass-confirmar" name="confirmar" placeholder="Repite tu nueva contraseña" required />
+                        <label htmlFor="pass-confirmar">Confirmar contraseña nueva</label>
+                        <input type="password" id="pass-confirmar" name="confirmar" autoComplete="new-password" minLength={8} maxLength={72} required disabled={guardando} />
                     </div>
 
                     <div>
-                        <button type="submit" className="btn-nuevo-producto">Actualizar Contraseña</button>
+                        <button type="submit" className="btn-nuevo-producto" disabled={guardando}>
+                            {guardando ? 'Actualizando...' : 'Actualizar Contraseña'}
+                        </button>
                     </div>
 
                 </form>

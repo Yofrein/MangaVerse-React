@@ -1,8 +1,6 @@
 # MangaVerse
 
-Tienda de manga de demostración creada con React y Vite. El proyecto es una SPA: las vistas se muestran mediante React Router y los datos de prueba se guardan en el navegador con `localStorage`.
-
-Para una explicación paso a paso de la estructura, rutas, Bootstrap, pruebas y acceso de demostración, consulta [GUIA-PARA-DESARROLLADORES.txt](./GUIA-PARA-DESARROLLADORES.txt).
+Tienda de manga creada con React y Vite. El proyecto es una SPA: las vistas se muestran mediante React Router y consume la API del backend para autenticación, perfil, catálogo, productos y pedidos.
 
 ## Requisitos
 
@@ -10,10 +8,20 @@ Para una explicación paso a paso de la estructura, rutas, Bootstrap, pruebas y 
 
 ## Ejecutar el proyecto
 
+Configura la URL del backend en `.env.local` si no está disponible en `http://localhost:8089/api`:
+
+```env
+VITE_API_URL=http://localhost:8089/api
+```
+
+Después inicia Vite:
+
 ```bash
 npm install
 npm run dev
 ```
+
+El backend debe estar iniciado y configurado para aceptar el origen de Vite.
 
 ## Ejecutar pruebas
 
@@ -53,12 +61,19 @@ npm run preview
 - `src/test/`: pruebas de componentes y flujos básicos.
 - `public/img/`: imágenes usadas por las páginas.
 
-## Funcionalidades de demostración
+## Integración con el backend
 
-- El catálogo permite buscar y filtrar manga.
-- El carrito conserva productos, cantidades y cupones entre páginas; al finalizar registra una compra y actualiza el stock.
-- El registro, inicio de sesión, edición de perfil e historial de pedidos usan los datos del navegador.
-- El panel de administración permite gestionar productos, clientes y cupones, y consultar pedidos y métricas.
-- La cuenta inicial de administración es `admin` / `admin123`.
+- El registro y el inicio de sesión usan `/auth/register` y `/auth/login`. El token se conserva para enviar solicitudes protegidas.
+- Las rutas privadas verifican el usuario y el rol con `/auth/me`; el rol almacenado localmente se actualiza con el del servidor.
+- Los datos del perfil se consultan y actualizan con `/auth/me`; el cambio de contraseña usa `/auth/change-password`.
+- El catálogo consulta `/productos`. El panel de productos usa la API para crear, editar y eliminar.
+- El checkout requiere sesión e identifica cada producto por su ID; el backend valida el stock, los precios y crea el pedido.
+- Los cupones se administran en `/cupones`; el carrito los valida con la API y el backend vuelve a calcular el descuento al registrar el pedido.
+- Clientes, dashboard y pedidos de administración consultan la API. El estado de un pedido se actualiza en el servidor.
+- Las solicitudes protegidas renuevan el JWT antes de su vencimiento, mientras la sesión siga vigente.
 
-Los datos están en `localStorage`; no existe servidor ni base de datos. Por eso las cuentas y contraseñas son solo para una demostración local y no se deben usar con información real. Para reiniciar los datos de prueba, limpia el almacenamiento del sitio desde las herramientas del navegador.
+## Funcionalidades que aún usan datos locales
+
+El carrito se guarda temporalmente en `localStorage`. El pago es una simulación con tarjeta de prueba; no procesa pagos reales ni almacena datos de tarjetas. Los precios finales, descuentos y stock del pedido los determina el backend. La gestión de usuarios administrativos solo permite editar datos de perfil y no permite cambiar alias o rol; las cuentas con pedidos no se pueden eliminar.
+
+Para cerrar sesión se elimina el token del navegador. Para limpiar el carrito y otros datos locales de prueba, borra el almacenamiento del sitio desde las herramientas del navegador.

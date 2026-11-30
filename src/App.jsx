@@ -1,11 +1,8 @@
-//import './App.css'
-import { useEffect } from 'react'
 import Cabecera from './componentes/Cabecera'
 import Banner from './componentes/Banner'
 import Pie from './componentes/Pie'
 import ToastCarrito from './componentes/ToastCarrito'
 import RutaPrivada from './componentes/RutaPrivada'
-import { inicializarAdministrador } from './data/almacenamiento'
 
 import Home from './pages/Home'
 import Contacto from './pages/Contacto'
@@ -30,10 +27,6 @@ import CompraError from './pages/Compra-error'
 import { Routes, Route } from 'react-router-dom'
 
 function App() {
-  useEffect(() => {
-    inicializarAdministrador()
-  }, [])
-
   return (
     <>
     <Banner></Banner>
@@ -49,7 +42,7 @@ function App() {
       <Route path="/admin-productos" element={<RutaPrivada rol="admin"><AdminProductos /></RutaPrivada>} />
       <Route path="/admin-dashboard" element={<RutaPrivada rol="admin"><AdminDashboard /></RutaPrivada>} />
       <Route path="/carrito" element={<Carrito />} />
-      <Route path="/checkout" element={<Checkout />} />
+      <Route path="/checkout" element={<RutaPrivada><Checkout /></RutaPrivada>} />
       <Route path="/compra-error" element={<CompraError />} />
       <Route path="/catalogo" element={<Catalogo />} />
       <Route path="/compra-exitosa" element={<CompraExitosa />} />

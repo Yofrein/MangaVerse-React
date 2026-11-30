@@ -1,75 +1,84 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Button, Form, Modal, Table } from 'react-bootstrap';
-import { formatearPrecio, guardarDatos, leerDatos } from '../data/almacenamiento';
+import { formatearPrecio } from '../data/almacenamiento';
 import CerrarSesion from '../componentes/CerrarSesion';
+import {
+    actualizarUsuarioApi,
+    eliminarUsuarioApi,
+    obtenerTodosLosPedidosApi,
+    obtenerUsuariosApi,
+} from '../services/api';
 import '../css/estilos.css'
 import '../css/menu.css'
 import '../css/admin.css'
 
 function AdminCliente() {
-    const [clientes, setClientes] = useState(() => leerDatos('cuentasMangaVerse', []));
-    const [pedidos, setPedidos] = useState(() => leerDatos('pedidosMangaVerse', []));
+    const [clientes, setClientes] = useState([]);
+    const [pedidos, setPedidos] = useState([]);
     const [clienteEditando, setClienteEditando] = useState(null);
     const [clienteHistorial, setClienteHistorial] = useState(null);
     const [mensaje, setMensaje] = useState('');
     const [errorEdicion, setErrorEdicion] = useState('');
-    const eliminarCliente = (usuario) => {
-        if (!window.confirm(`¿Eliminar la cuenta de ${usuario}?`)) return;
-        const nuevosClientes = clientes.filter((cliente) => cliente.usuario !== usuario);
-        setClientes(nuevosClientes);
-        guardarDatos('cuentasMangaVerse', nuevosClientes);
+    const [cargando, setCargando] = useState(true);
+
+    useEffect(() => {
+        let activo = true;
+        Promise.all([obtenerUsuariosApi(), obtenerTodosLosPedidosApi()])
+            .then(([usuarios, listaPedidos]) => {
+                if (!activo) return;
+                if (!Array.isArray(usuarios) || !Array.isArray(listaPedidos)) {
+                    throw new Error('El servidor devolvió datos de administración inválidos.');
+                }
+                setClientes(usuarios);
+                setPedidos(listaPedidos);
+            })
+            .catch((error) => {
+                if (activo) setMensaje(error.message || 'No se pudieron cargar los datos de clientes.');
+            })
+            .finally(() => {
+                if (activo) setCargando(false);
+            });
+        return () => {
+            activo = false;
+        };
+    }, []);
+
+    const eliminarCliente = async (cliente) => {
+        if (!window.confirm(`¿Eliminar la cuenta de ${cliente.username}?`)) return;
+        try {
+            await eliminarUsuarioApi(cliente.id);
+            setClientes((actuales) => actuales.filter((item) => item.id !== cliente.id));
+            setMensaje('Cuenta de cliente eliminada correctamente.');
+        } catch (error) {
+            setMensaje(error.message || 'No se pudo eliminar la cuenta.');
+        }
     };
     const abrirEdicion = (cliente) => {
         setMensaje('');
         setErrorEdicion('');
         setClienteEditando(cliente);
     };
-    const guardarEdicion = (evento) => {
+    const guardarEdicion = async (evento) => {
         evento.preventDefault();
         const datos = new FormData(evento.currentTarget);
-        const usuario = datos.get('usuario').trim();
-
-        if (clientes.some((cliente) =>
-            cliente.usuario.toLocaleLowerCase('es') === usuario.toLocaleLowerCase('es') &&
-            cliente.usuario !== clienteEditando.usuario,
-        )) {
-            setErrorEdicion('Ese alias ya está en uso.');
-            return;
-        }
-
-        const clienteActualizado = {
-            ...clienteEditando,
+        const cambios = {
             nombre: datos.get('nombre').trim(),
             apellido: datos.get('apellido').trim(),
             fecha: datos.get('fecha'),
-            correo: datos.get('correo').trim(),
-            usuario,
+            email: datos.get('correo').trim(),
         };
-        const clientesActualizados = clientes.map((cliente) =>
-            cliente.usuario === clienteEditando.usuario ? clienteActualizado : cliente,
-        );
-        setClientes(clientesActualizados);
-        guardarDatos('cuentasMangaVerse', clientesActualizados);
-        if (usuario !== clienteEditando.usuario) {
-            const pedidosActualizados = pedidos.map((pedido) =>
-                pedido.usuario === clienteEditando.usuario ? { ...pedido, usuario } : pedido,
-            );
-            setPedidos(pedidosActualizados);
-            guardarDatos('pedidosMangaVerse', pedidosActualizados);
+        try {
+            const actualizado = await actualizarUsuarioApi(clienteEditando.id, cambios);
+            setClientes((actuales) => actuales.map((cliente) =>
+                cliente.id === actualizado.id ? actualizado : cliente,
+            ));
+            setClienteEditando(null);
+            setMensaje('Datos del cliente actualizados correctamente.');
+        } catch (error) {
+            setErrorEdicion(error.message || 'No se pudieron guardar los cambios.');
         }
-
-        const cuentaRegistrada = JSON.parse(localStorage.getItem('cuentaRegistrada') || 'null');
-        if (cuentaRegistrada?.usuario === clienteEditando.usuario) {
-            guardarDatos('cuentaRegistrada', { ...cuentaRegistrada, ...clienteActualizado });
-        }
-        if (localStorage.getItem('usuarioMangaVerse') === clienteEditando.usuario) {
-            localStorage.setItem('usuarioMangaVerse', usuario);
-        }
-
-        setClienteEditando(null);
-        setMensaje('Datos del cliente actualizados correctamente.');
     };
-    const pedidosCliente = pedidos.filter((pedido) => pedido.usuario === clienteHistorial?.usuario);
+    const pedidosCliente = pedidos.filter((pedido) => pedido.usuario === clienteHistorial?.username);
 
     return (
         <main className="seccion-admin">
@@ -97,7 +106,7 @@ function AdminCliente() {
                     </div>
 
                     <div className="admin-tabla-container">
-                        {mensaje && <Alert variant="success" role="status">{mensaje}</Alert>}
+                        {mensaje && <Alert variant={mensaje.includes('correctamente') ? 'success' : 'danger'} role="status">{mensaje}</Alert>}
                         <Table responsive className="tabla-admin-inventario">
                             <thead>
                                 <tr>
@@ -109,21 +118,23 @@ function AdminCliente() {
                                 </tr>
                             </thead>
                             <tbody id="tabla-clientes-body">
-                                {clientes.length === 0 ? (
+                                {cargando ? (
+                                    <tr><td colSpan="5">Cargando usuarios...</td></tr>
+                                ) : clientes.length === 0 ? (
                                     <tr><td colSpan="5">No hay clientes registrados actualmente.</td></tr>
-                                ) : clientes.map((cliente, indice) => (
-                                    <tr key={cliente.usuario}>
-                                        <td><strong>#{String(indice + 1).padStart(2, '0')}</strong></td>
-                                        <td>{`${cliente.nombre || ''} ${cliente.apellido || ''} (${cliente.usuario})`}</td>
-                                        <td>{cliente.correo || 'Sin correo'}</td>
-                                        <td>{cliente.rol === 'admin' ? 'Administrador' : 'Cliente'}</td>
-                                        <td>{cliente.rol === 'admin'
+                                ) : clientes.map((cliente) => (
+                                    <tr key={cliente.id}>
+                                        <td><strong>#{String(cliente.id).padStart(2, '0')}</strong></td>
+                                        <td>{`${cliente.nombre || ''} ${cliente.apellido || ''} (${cliente.username})`}</td>
+                                        <td>{cliente.email || 'Sin correo'}</td>
+                                        <td>{cliente.rol === 'ADMIN' ? 'Administrador' : 'Cliente'}</td>
+                                        <td>{cliente.rol === 'ADMIN'
                                             ? 'Sistema'
                                             : (
                                                 <>
                                                     <Button size="sm" className="btn-accion editar" onClick={() => abrirEdicion(cliente)}>Editar</Button>{' '}
                                                     <Button size="sm" variant="info" onClick={() => setClienteHistorial(cliente)}>Historial</Button>{' '}
-                                                    <Button size="sm" variant="danger" onClick={() => eliminarCliente(cliente.usuario)}>Eliminar</Button>
+                                                    <Button size="sm" variant="danger" onClick={() => eliminarCliente(cliente)}>Eliminar</Button>
                                                 </>
                                             )}
                                         </td>
@@ -139,7 +150,7 @@ function AdminCliente() {
                 <Modal.Header closeButton>
                     <Modal.Title>Editar datos del cliente</Modal.Title>
                 </Modal.Header>
-                <Form key={clienteEditando?.usuario} onSubmit={guardarEdicion}>
+                <Form key={clienteEditando?.id} onSubmit={guardarEdicion}>
                     <Modal.Body>
                         {errorEdicion && <Alert variant="danger" role="alert">{errorEdicion}</Alert>}
                         <Form.Group className="mb-3" controlId="editar-cliente-nombre">
@@ -151,12 +162,12 @@ function AdminCliente() {
                             <Form.Control name="apellido" defaultValue={clienteEditando?.apellido || ''} required />
                         </Form.Group>
                         <Form.Group className="mb-3" controlId="editar-cliente-alias">
-                            <Form.Label>Alias</Form.Label>
-                            <Form.Control name="usuario" defaultValue={clienteEditando?.usuario || ''} required />
+                            <Form.Label>Alias (no modificable)</Form.Label>
+                            <Form.Control value={clienteEditando?.username || ''} readOnly />
                         </Form.Group>
                         <Form.Group className="mb-3" controlId="editar-cliente-correo">
                             <Form.Label>Correo electrónico</Form.Label>
-                            <Form.Control name="correo" type="email" defaultValue={clienteEditando?.correo || ''} required />
+                            <Form.Control name="correo" type="email" defaultValue={clienteEditando?.email || ''} required />
                         </Form.Group>
                         <Form.Group controlId="editar-cliente-fecha">
                             <Form.Label>Fecha de nacimiento</Form.Label>
@@ -171,7 +182,7 @@ function AdminCliente() {
             </Modal>
             <Modal show={Boolean(clienteHistorial)} onHide={() => setClienteHistorial(null)} size="lg">
                 <Modal.Header closeButton>
-                    <Modal.Title>Historial de compras: {clienteHistorial?.usuario}</Modal.Title>
+                    <Modal.Title>Historial de compras: {clienteHistorial?.username}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <Table responsive striped>

@@ -1,11 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Button, Form, Modal, Table } from 'react-bootstrap';
 import { calcularPrecioOferta, obtenerGeneros, obtenerProductos, guardarDatos } from '../data/almacenamiento';
+import {
+    actualizarProductoApi,
+    crearProductoApi,
+    eliminarProductoApi,
+    obtenerProductosApi,
+} from '../services/api';
 import CerrarSesion from '../componentes/CerrarSesion';
 import PrecioProducto from '../componentes/PrecioProducto';
-import '../css/estilos.css'
-import '../css/menu.css'
-import '../css/admin.css'
+import '../css/estilos.css';
+import '../css/menu.css';
+import '../css/admin.css';
 
 const TAMANO_MAXIMO_IMAGEN = 1024 * 1024;
 
@@ -30,21 +36,51 @@ function escaparCampoCsv(valor) {
     return `"${seguroParaHojaCalculo.replaceAll('"', '""')}"`;
 }
 
+function normalizarProductoApi(producto) {
+    return {
+        ...producto,
+        titulo: producto.titulo || producto.nombre || '',
+        nombre: producto.nombre || producto.titulo || '',
+        img: producto.img || producto.imagen || '',
+        imagen: producto.imagen || producto.img || '',
+        stock: Number(producto.stock) || 0,
+        ofertaActiva: Boolean(producto.ofertaActiva),
+        descuentoPorcentaje: Number(producto.descuentoPorcentaje) || 0,
+    };
+}
+
 function AdminProductos() {
     const [productos, setProductos] = useState(() => obtenerProductos());
     const [generos, setGeneros] = useState(() => obtenerGeneros());
     const [productoActual, setProductoActual] = useState(null);
     const [mensaje, setMensaje] = useState('');
+    const [errorApi, setErrorApi] = useState('');
+    const [guardando, setGuardando] = useState(false);
     const [ofertaActiva, setOfertaActiva] = useState(false);
     const [errorImagen, setErrorImagen] = useState('');
     const [generoSeleccionado, setGeneroSeleccionado] = useState('');
     const [mostrarFormularioGenero, setMostrarFormularioGenero] = useState(false);
     const [nombreNuevoGenero, setNombreNuevoGenero] = useState('');
     const [errorGenero, setErrorGenero] = useState('');
-    const guardarProductos = (nuevosProductos) => {
-        guardarDatos('productosMangaVerse', nuevosProductos);
-        setProductos(nuevosProductos);
-    };
+
+    useEffect(() => {
+        let activo = true;
+        obtenerProductosApi()
+            .then((lista) => {
+                if (!activo || !Array.isArray(lista)) return;
+                const normalizados = lista.map(normalizarProductoApi);
+                setProductos(normalizados);
+                guardarDatos('productosMangaVerse', normalizados);
+            })
+            .catch((error) => {
+                if (!activo) return;
+                setErrorApi(error.message || 'No se pudieron cargar los productos desde el servidor.');
+            });
+        return () => {
+            activo = false;
+        };
+    }, []);
+
     const abrirNuevo = () => {
         setOfertaActiva(false);
         setErrorImagen('');
@@ -54,6 +90,7 @@ function AdminProductos() {
         setErrorGenero('');
         setProductoActual({ titulo: '', precio: '', stock: '', imagen: '' });
     };
+
     const abrirEdicion = (producto) => {
         setOfertaActiva(Boolean(producto.ofertaActiva));
         setErrorImagen('');
@@ -63,6 +100,7 @@ function AdminProductos() {
         setErrorGenero('');
         setProductoActual(producto);
     };
+
     const agregarGenero = () => {
         const etiqueta = nombreNuevoGenero.trim();
         if (!etiqueta) {
@@ -94,6 +132,7 @@ function AdminProductos() {
         setMostrarFormularioGenero(false);
         setErrorGenero('');
     };
+
     const guardarProducto = async (evento) => {
         evento.preventDefault();
         const datos = new FormData(evento.currentTarget);
@@ -124,38 +163,66 @@ function AdminProductos() {
             return;
         }
 
-        const producto = {
-            ...productoActual,
-            id: productoActual.id ?? Date.now(),
-            titulo: datos.get('titulo').trim(),
+        const titulo = datos.get('titulo').trim();
+        const payload = {
+            nombre: titulo,
+            titulo,
             precio: Number(datos.get('precio')),
             stock: Number(datos.get('stock')),
             genero: generoSeleccionado,
+            editorial: productoActual.editorial || '',
+            autor: productoActual.autor || '',
+            descripcion: productoActual.descripcion || '',
             ofertaActiva,
             descuentoPorcentaje: ofertaActiva ? Number(datos.get('descuentoPorcentaje')) : 0,
-            img: undefined,
+            masVendido: Boolean(productoActual.masVendido),
+            ordenMasVendido: productoActual.ordenMasVendido ?? null,
+            destacadoCarrusel: Boolean(productoActual.destacadoCarrusel),
+            ordenCarrusel: productoActual.ordenCarrusel ?? null,
+            img: imagen.startsWith('data:') ? '' : imagen,
             imagen,
         };
-        const nuevosProductos = productoActual.id
-            ? productos.map((item) => item.id === productoActual.id ? producto : item)
-            : [...productos, producto];
+
+        setGuardando(true);
+        setErrorApi('');
+        setMensaje('');
+
         try {
-            guardarProductos(nuevosProductos);
+            const respuesta = productoActual.id
+                ? await actualizarProductoApi(productoActual.id, payload)
+                : await crearProductoApi(payload);
+            const guardado = normalizarProductoApi(respuesta);
+            const nuevosProductos = productoActual.id
+                ? productos.map((item) => (item.id === productoActual.id ? guardado : item))
+                : [...productos, guardado];
+
+            setProductos(nuevosProductos);
+            guardarDatos('productosMangaVerse', nuevosProductos);
+            setProductoActual(null);
+            setMensaje(productoActual.id ? 'Producto actualizado en el servidor.' : 'Producto creado en el servidor.');
         } catch (error) {
-            if (error instanceof DOMException && error.name === 'QuotaExceededError') {
-                setErrorImagen('No hay espacio disponible para guardar la imagen. Elige una imagen más pequeña.');
-                return;
-            }
-            throw error;
+            setErrorImagen(error.message || 'No se pudo guardar el producto en el servidor.');
+        } finally {
+            setGuardando(false);
         }
-        setProductoActual(null);
-        setMensaje('Producto guardado.');
     };
-    const eliminarProducto = (id) => {
-        const nuevosProductos = productos.filter((producto) => producto.id !== id);
-        guardarProductos(nuevosProductos);
+
+    const eliminarProducto = async (id) => {
+        setErrorApi('');
+        setMensaje('');
+        try {
+            await eliminarProductoApi(id);
+            const nuevosProductos = productos.filter((producto) => producto.id !== id);
+            setProductos(nuevosProductos);
+            guardarDatos('productosMangaVerse', nuevosProductos);
+            setMensaje('Producto eliminado del servidor.');
+        } catch (error) {
+            setErrorApi(error.message || 'No se pudo eliminar el producto.');
+        }
     };
+
     const productosConStockBajo = productos.filter((producto) => Number(producto.stock) <= 5);
+
     const descargarReporte = () => {
         const productosEnStock = productos.filter((producto) => Number(producto.stock) > 0);
         const filas = [
@@ -188,8 +255,6 @@ function AdminProductos() {
         <>
             <main className="seccion-admin">
                 <div className="contenedor-admin">
-
-                    {/* Menú Lateral */}
                     <aside className="panel-menu-admin">
                         <h1>Menú Admin</h1>
                         <ul className="admin-links-menu">
@@ -203,7 +268,6 @@ function AdminProductos() {
                         </ul>
                     </aside>
 
-                    {/* Contenido Principal */}
                     <section className="admin-contenido-box">
                         <div className="admin-header-seccion">
                             <h2>Inventario de Mangas</h2>
@@ -219,41 +283,42 @@ function AdminProductos() {
                                 </div>
                             </div>
 
-                                {productosConStockBajo.length > 0 && (
-                                    <Alert variant="warning" role="alert">
-                                        <strong>Stock bajo:</strong>
-                                        <ul className="mb-0">
-                                            {productosConStockBajo.map((producto) => (
-                                                <li key={producto.id}>{producto.titulo}: {producto.stock} unidades</li>
-                                            ))}
-                                        </ul>
-                                    </Alert>
-                                )}
-                                {mensaje && <Alert variant="success">{mensaje}</Alert>}
-                                <Table responsive className="tabla-admin-inventario">
-                                    <thead><tr><th>Portada</th><th>Título</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr></thead>
-                                    <tbody id="tabla-productos-body">
-                                        {productos.length === 0 ? (
-                                            <tr><td colSpan="5">No hay mangas en el inventario.</td></tr>
-                                        ) : productos.map((producto) => (
-                                            <tr key={producto.id}>
-                                                <td><img src={producto.imagen || producto.img} alt={producto.titulo} className="img-tabla-manga" /></td>
-                                                <td>{producto.titulo}</td>
-                                                <td><PrecioProducto producto={producto} /></td>
-                                                <td>{producto.stock}</td>
-                                                <td>
-                                                    <Button size="sm" className="btn-accion editar" onClick={() => abrirEdicion(producto)}>Editar</Button>{' '}
-                                                    <Button size="sm" variant="danger" className="btn-accion eliminar" onClick={() => eliminarProducto(producto.id)}>Eliminar</Button>
-                                                </td>
-                                            </tr>
+                            {errorApi && <Alert variant="danger" role="alert">{errorApi}</Alert>}
+                            {productosConStockBajo.length > 0 && (
+                                <Alert variant="warning" role="alert">
+                                    <strong>Stock bajo:</strong>
+                                    <ul className="mb-0">
+                                        {productosConStockBajo.map((producto) => (
+                                            <li key={producto.id}>{producto.titulo}: {producto.stock} unidades</li>
                                         ))}
-                                    </tbody>
-                                </Table>
-                            </div>
+                                    </ul>
+                                </Alert>
+                            )}
+                            {mensaje && <Alert variant="success">{mensaje}</Alert>}
+                            <Table responsive className="tabla-admin-inventario">
+                                <thead><tr><th>Portada</th><th>Título</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr></thead>
+                                <tbody id="tabla-productos-body">
+                                    {productos.length === 0 ? (
+                                        <tr><td colSpan="5">No hay mangas en el inventario.</td></tr>
+                                    ) : productos.map((producto) => (
+                                        <tr key={producto.id}>
+                                            <td><img src={producto.imagen || producto.img} alt={producto.titulo} className="img-tabla-manga" /></td>
+                                            <td>{producto.titulo}</td>
+                                            <td><PrecioProducto producto={producto} /></td>
+                                            <td>{producto.stock}</td>
+                                            <td>
+                                                <Button size="sm" className="btn-accion editar" onClick={() => abrirEdicion(producto)}>Editar</Button>{' '}
+                                                <Button size="sm" variant="danger" className="btn-accion eliminar" onClick={() => eliminarProducto(producto.id)}>Eliminar</Button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </Table>
+                        </div>
                     </section>
-
                 </div>
             </main>
+
             <Modal show={Boolean(productoActual)} onHide={() => setProductoActual(null)}>
                 <Modal.Header closeButton><Modal.Title>{productoActual?.id ? 'Editar manga' : 'Agregar manga'}</Modal.Title></Modal.Header>
                 <Form onSubmit={guardarProducto}>
@@ -360,12 +425,14 @@ function AdminProductos() {
                     </Modal.Body>
                     <Modal.Footer>
                         <Button variant="secondary" onClick={() => setProductoActual(null)}>Cancelar</Button>
-                        <Button variant="dark" type="submit">Guardar</Button>
+                        <Button variant="dark" type="submit" disabled={guardando}>
+                            {guardando ? 'Guardando...' : 'Guardar'}
+                        </Button>
                     </Modal.Footer>
                 </Form>
             </Modal>
         </>
-    )
+    );
 }
 
-export default AdminProductos
+export default AdminProductos;

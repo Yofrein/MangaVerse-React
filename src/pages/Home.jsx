@@ -1,22 +1,53 @@
-import { useRef, useState } from 'react'
-import '../css/estilos.css'
-import '../css/menu.css'
-import '../css/index.css'
-import BeneficioTienda from '../componentes/BeneficioTienda'
-import { agregarAlCarrito, obtenerProductos } from '../data/almacenamiento'
-import TarjetaManga from '../componentes/TarjetaManga'
-import TarjetaMangaCarrusel from '../componentes/TarjetaMangaCarrusel'
+import { useEffect, useRef, useState } from 'react';
+import { Alert } from 'react-bootstrap';
+import '../css/estilos.css';
+import '../css/menu.css';
+import '../css/index.css';
+import BeneficioTienda from '../componentes/BeneficioTienda';
+import { agregarAlCarrito, guardarDatos, obtenerProductos } from '../data/almacenamiento';
+import { obtenerProductosApi } from '../services/api';
+import TarjetaManga from '../componentes/TarjetaManga';
+import TarjetaMangaCarrusel from '../componentes/TarjetaMangaCarrusel';
 
 function Home() {
     const pistaCarrusel = useRef(null);
-    const [productos] = useState(() => obtenerProductos());
+    const [productos, setProductos] = useState(() => obtenerProductos());
+    const [errorApi, setErrorApi] = useState('');
+
+    useEffect(() => {
+        let activo = true;
+        obtenerProductosApi()
+            .then((lista) => {
+                if (!activo || !Array.isArray(lista)) return;
+                const normalizados = lista.map((p) => ({
+                    ...p,
+                    titulo: p.titulo || p.nombre || '',
+                    img: p.img || p.imagen || '',
+                    imagen: p.imagen || p.img || '',
+                    stock: Number(p.stock) || 0,
+                    ofertaActiva: Boolean(p.ofertaActiva),
+                    descuentoPorcentaje: Number(p.descuentoPorcentaje) || 0,
+                }));
+                setProductos(normalizados);
+                guardarDatos('productosMangaVerse', normalizados);
+            })
+            .catch((error) => {
+                if (activo) setErrorApi(error.message || 'No se pudo actualizar el catálogo desde el servidor.');
+            });
+        return () => {
+            activo = false;
+        };
+    }, []);
+
     const mangasCarrusel = productos
         .filter((manga) => manga.destacadoCarrusel)
         .sort((primero, segundo) => primero.ordenCarrusel - segundo.ordenCarrusel);
     const mangasMasVendidos = productos
         .filter((manga) => manga.masVendido)
         .sort((primero, segundo) => primero.ordenMasVendido - segundo.ordenMasVendido);
+
     const manejarAnadirCarrito = (manga) => agregarAlCarrito(manga);
+
     const desplazarCarrusel = (direccion) => {
         const pista = pistaCarrusel.current;
         const tarjeta = pista?.querySelector('.recuadro-mangas');
@@ -34,7 +65,6 @@ function Home() {
 
     return (
         <main>
-            {/* Sección de Presentación / Banner Informativo */}
             <section className="seccion-presentacion">
                 <div className="contenedor-presentacion">
                     <div className="presentacion-imagen">
@@ -52,19 +82,17 @@ function Home() {
                 </div>
             </section>
 
-            {/* Mangas nuevos (Carrusel en dos columnas) */}
+            {errorApi && <Alert variant="warning" role="status">{errorApi} Se muestran los datos guardados localmente.</Alert>}
+
             <section>
                 <h1 className="titulo-seccion"><span>Mangas nuevos</span></h1>
             </section>
 
             <section className="seccion-mangas-nuevos">
                 <div className="carrusel-contenedor-general">
-                    {/* Botón Izquierda */}
                     <button type="button" className="carrusel-btn btn-prev" id="carrusel-prev" aria-label="Mangas anteriores" onClick={() => desplazarCarrusel(-1)}>&#10094;</button>
 
-                    {/* Pista deslizante del carrusel */}
                     <div className="carrusel-pista" id="carrusel-pista" ref={pistaCarrusel}>
-
                         {mangasCarrusel.map((manga) => (
                             <TarjetaMangaCarrusel
                                 key={manga.id}
@@ -72,15 +100,12 @@ function Home() {
                                 onAnadirCarrito={manejarAnadirCarrito}
                             />
                         ))}
-
                     </div>
 
-                    {/* Botón Derecha */}
                     <button type="button" className="carrusel-btn btn-next" id="carrusel-next" aria-label="Mangas siguientes" onClick={() => desplazarCarrusel(1)}>&#10095;</button>
                 </div>
             </section>
 
-            {/* Beneficios */}
             <section>
                 <div className="metricas">
                     <BeneficioTienda imagen="img/Dscto.png" titulo="Envío gratis" descripcion="Por compras superiores a $50.000" />
@@ -89,7 +114,6 @@ function Home() {
                 </div>
             </section>
 
-            {/* Sección de Presentación Inversa (Texto a la izquierda, Imagen a la derecha) */}
             <section className="seccion-presentacion">
                 <div className="contenedor-presentacion inverso">
                     <div className="presentacion-texto">
@@ -106,7 +130,6 @@ function Home() {
                 </div>
             </section>
 
-            {/* Más vendido */}
             <section>
                 <h1 className="titulo-seccion"><span>Lo más vendido</span></h1>
             </section>
@@ -124,7 +147,6 @@ function Home() {
                 </div>
             </section>
 
-            {/* Opiniones */}
             <section>
                 <h1 className="titulo-seccion titulo-reviews"><span>Reviews de nuestros clientes</span></h1>
             </section>
@@ -163,7 +185,6 @@ function Home() {
                     </div>
                 </div>
             </section>
-
         </main>
     );
 }

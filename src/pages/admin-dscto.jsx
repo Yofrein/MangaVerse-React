@@ -1,20 +1,46 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Button, Form, Modal, Table } from 'react-bootstrap';
-import { guardarDatos, leerDatos } from '../data/almacenamiento';
 import CerrarSesion from '../componentes/CerrarSesion';
+import {
+    actualizarCuponApi,
+    crearCuponApi,
+    eliminarCuponApi,
+    obtenerCuponesApi,
+} from '../services/api';
 import '../css/estilos.css'
 import '../css/menu.css'
 import '../css/admin.css'
 
 function AdminDscto() {
-    const [cupones, setCupones] = useState(() => leerDatos('cuponesMangaVerse', []));
+    const [cupones, setCupones] = useState([]);
     const [mostrarModal, setMostrarModal] = useState(false);
     const [mensaje, setMensaje] = useState('');
-    const guardarCupones = (nuevosCupones) => {
-        setCupones(nuevosCupones);
-        guardarDatos('cuponesMangaVerse', nuevosCupones);
-    };
-    const crearCupon = (evento) => {
+    const [tipoMensaje, setTipoMensaje] = useState('success');
+    const [cargando, setCargando] = useState(true);
+    const [guardando, setGuardando] = useState(false);
+
+    useEffect(() => {
+        let activo = true;
+        obtenerCuponesApi()
+            .then((lista) => {
+                if (!activo) return;
+                if (!Array.isArray(lista)) throw new Error('El servidor devolvió un listado de cupones inválido.');
+                setCupones(lista);
+            })
+            .catch((error) => {
+                if (!activo) return;
+                setMensaje(error.message || 'No se pudieron cargar los cupones.');
+                setTipoMensaje('danger');
+            })
+            .finally(() => {
+                if (activo) setCargando(false);
+            });
+        return () => {
+            activo = false;
+        };
+    }, []);
+
+    const crearCupon = async (evento) => {
         evento.preventDefault();
         const datos = new FormData(evento.currentTarget);
         const codigo = datos.get('codigo').trim().toUpperCase();
@@ -23,24 +49,51 @@ function AdminDscto() {
         const vencimiento = datos.get('vencimiento');
         if (vencimiento < inicio) {
             setMensaje('La fecha de vencimiento no puede ser anterior a la fecha de inicio.');
+            setTipoMensaje('danger');
             return;
         }
-        if (cupones.some((cupon) => cupon.codigo === codigo)) {
-            setMensaje('Ya existe un cupón con ese código.');
-            return;
+        setGuardando(true);
+        try {
+            const nuevo = await crearCuponApi({ codigo, descuento, inicio, vencimiento, estado: 'Activo' });
+            setCupones((actuales) => [...actuales, nuevo]);
+            setMostrarModal(false);
+            setMensaje('Cupón creado correctamente.');
+            setTipoMensaje('success');
+        } catch (error) {
+            setMensaje(error.message || 'No se pudo crear el cupón.');
+            setTipoMensaje('danger');
+        } finally {
+            setGuardando(false);
         }
-        guardarCupones([...cupones, { codigo, descuento, inicio, vencimiento, estado: 'Activo' }]);
-        setMostrarModal(false);
-        setMensaje('Cupón creado correctamente.');
     };
-    const cambiarEstado = (codigo) => {
-        guardarCupones(cupones.map((cupon) => cupon.codigo === codigo
-            ? { ...cupon, estado: cupon.estado === 'Activo' ? 'Expirado' : 'Activo' }
-            : cupon));
+    const cambiarEstado = async (cupon) => {
+        try {
+            const actualizado = await actualizarCuponApi(cupon.id, {
+                codigo: cupon.codigo,
+                descuento: cupon.descuento,
+                inicio: cupon.inicio,
+                vencimiento: cupon.vencimiento,
+                estado: cupon.estado === 'Activo' ? 'Inactivo' : 'Activo',
+            });
+            setCupones((actuales) => actuales.map((item) => item.id === actualizado.id ? actualizado : item));
+            setMensaje('Estado del cupón actualizado.');
+            setTipoMensaje('success');
+        } catch (error) {
+            setMensaje(error.message || 'No se pudo actualizar el cupón.');
+            setTipoMensaje('danger');
+        }
     };
-    const eliminarCupon = (codigo) => {
-        if (window.confirm(`¿Eliminar el cupón ${codigo}?`)) {
-            guardarCupones(cupones.filter((cupon) => cupon.codigo !== codigo));
+    const eliminarCupon = async (cupon) => {
+        if (window.confirm(`¿Eliminar el cupón ${cupon.codigo}?`)) {
+            try {
+                await eliminarCuponApi(cupon.id);
+                setCupones((actuales) => actuales.filter((item) => item.id !== cupon.id));
+                setMensaje('Cupón eliminado correctamente.');
+                setTipoMensaje('success');
+            } catch (error) {
+                setMensaje(error.message || 'No se pudo eliminar el cupón.');
+                setTipoMensaje('danger');
+            }
         }
     };
 
@@ -76,7 +129,7 @@ function AdminDscto() {
                                 <Button type="button" id="btn-crear-cupon" className="btn-nuevo-producto" onClick={() => setMostrarModal(true)}>Crear código descuento</Button>
                             </div>
 
-                            {mensaje && <Alert variant={mensaje.startsWith('Ya existe') || mensaje.startsWith('La fecha') ? 'danger' : 'success'} role="status">{mensaje}</Alert>}
+                            {mensaje && <Alert variant={tipoMensaje} role="status">{mensaje}</Alert>}
                             <Table responsive className="tabla-admin-inventario">
                                 <thead>
                                     <tr>
@@ -88,19 +141,21 @@ function AdminDscto() {
                                     </tr>
                                 </thead>
                                 <tbody id="tabla-cupones-body">
-                                    {cupones.length === 0 ? (
+                                    {cargando ? (
+                                        <tr><td colSpan="5">Cargando cupones...</td></tr>
+                                    ) : cupones.length === 0 ? (
                                         <tr><td colSpan="5">No hay cupones registrados actualmente.</td></tr>
                                     ) : cupones.map((cupon) => (
-                                        <tr key={cupon.codigo}>
+                                        <tr key={cupon.id}>
                                             <td><strong>{cupon.codigo}</strong></td>
                                             <td>{cupon.descuento}</td>
                                             <td>{cupon.inicio} al {cupon.vencimiento}</td>
                                             <td>{cupon.estado}</td>
                                             <td>
-                                                <Button size="sm" variant="outline-dark" onClick={() => cambiarEstado(cupon.codigo)}>
+                                                <Button size="sm" variant="outline-dark" onClick={() => cambiarEstado(cupon)}>
                                                     {cupon.estado === 'Activo' ? 'Desactivar' : 'Activar'}
                                                 </Button>{' '}
-                                                <Button size="sm" variant="danger" onClick={() => eliminarCupon(cupon.codigo)}>Eliminar</Button>
+                                                <Button size="sm" variant="danger" onClick={() => eliminarCupon(cupon)}>Eliminar</Button>
                                             </td>
                                         </tr>
                                     ))}
@@ -134,7 +189,9 @@ function AdminDscto() {
                     </Modal.Body>
                     <Modal.Footer>
                         <Button variant="secondary" onClick={() => setMostrarModal(false)}>Cancelar</Button>
-                        <Button type="submit" variant="dark">Guardar cupón</Button>
+                        <Button type="submit" variant="dark" disabled={guardando}>
+                            {guardando ? 'Guardando...' : 'Guardar cupón'}
+                        </Button>
                     </Modal.Footer>
                 </Form>
             </Modal>

@@ -1,18 +1,49 @@
-import { Button } from 'react-bootstrap';
+import { Alert, Button } from 'react-bootstrap';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { formatearPrecio, leerDatos, obtenerProductos } from '../data/almacenamiento';
+import { formatearPrecio } from '../data/almacenamiento';
 import { crearReporteInventarioVentas } from '../data/reportes';
 import CerrarSesion from '../componentes/CerrarSesion';
 import PrecioProducto from '../componentes/PrecioProducto';
+import { obtenerProductosApi, obtenerTodosLosPedidosApi } from '../services/api';
 import '../css/estilos.css'
 import '../css/menu.css'
 import '../css/admin.css'
 
 function AdminDashboard() {
-    const pedidos = leerDatos('pedidosMangaVerse', []);
-    const productos = obtenerProductos();
-    const ventas = pedidos.reduce((total, pedido) => total + Number(pedido.total || 0), 0);
-    const pendientes = pedidos.filter((pedido) => pedido.estado !== 'Completado').length;
+    const [pedidos, setPedidos] = useState([]);
+    const [productos, setProductos] = useState([]);
+    const [error, setError] = useState('');
+    const [cargando, setCargando] = useState(true);
+    useEffect(() => {
+        let activo = true;
+        Promise.all([obtenerTodosLosPedidosApi(), obtenerProductosApi()])
+            .then(([listaPedidos, listaProductos]) => {
+                if (!activo) return;
+                if (!Array.isArray(listaPedidos) || !Array.isArray(listaProductos)) {
+                    throw new Error('El servidor devolvió datos de dashboard inválidos.');
+                }
+                setPedidos(listaPedidos);
+                setProductos(listaProductos);
+            })
+            .catch((err) => {
+                if (activo) setError(err.message || 'No se pudieron cargar las métricas.');
+            })
+            .finally(() => {
+                if (activo) setCargando(false);
+            });
+        return () => {
+            activo = false;
+        };
+    }, []);
+    const ahora = new Date();
+    const mesActual = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}`;
+    const ventas = pedidos
+        .filter((pedido) => pedido.fecha?.startsWith(mesActual) && pedido.estado !== 'Cancelado')
+        .reduce((total, pedido) => total + Number(pedido.total || 0), 0);
+    const pendientes = pedidos.filter((pedido) =>
+        pedido.estado === 'Pendiente' || pedido.estado === 'Procesando',
+    ).length;
     const stock = productos.reduce((total, producto) => total + Number(producto.stock || 0), 0);
     const descargarReporte = () => {
         const contenido = crearReporteInventarioVentas(productos, pedidos);
@@ -52,7 +83,9 @@ function AdminDashboard() {
                         <div className="admin-header-seccion">
                             <h2>Bienvenido al Panel de Control</h2>
                             <p>Selecciona una opción del menú lateral para gestionar la tienda.</p>
-                            <Button type="button" variant="success" onClick={descargarReporte}>
+                            {error && <Alert variant="danger" role="alert">{error}</Alert>}
+                            {cargando && <p role="status">Cargando datos del panel...</p>}
+                            <Button type="button" variant="success" onClick={descargarReporte} disabled={cargando || Boolean(error)}>
                                 Descargar reporte de inventario y ventas
                             </Button>
                         </div>
@@ -91,6 +124,9 @@ function AdminDashboard() {
                                     </tr>
                                 </thead>
                                 <tbody>
+                                    {!cargando && !error && productos.length === 0 && (
+                                        <tr><td colSpan="5">No hay productos registrados.</td></tr>
+                                    )}
                                     {productos.slice(0, 5).map((producto) => (
                                         <tr key={producto.id}>
                                             <td><img src={producto.imagen || producto.img} alt={producto.titulo} className="img-tabla-manga" /></td>

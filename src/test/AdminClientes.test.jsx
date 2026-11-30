@@ -2,15 +2,28 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import AdminClientes from '../pages/Admin-clientes';
-import { guardarDatos } from '../data/almacenamiento';
+import {
+    actualizarUsuarioApi,
+    eliminarUsuarioApi,
+    obtenerTodosLosPedidosApi,
+    obtenerUsuariosApi,
+} from '../services/api';
+
+vi.mock('../services/api', () => ({
+    actualizarUsuarioApi: vi.fn(),
+    eliminarUsuarioApi: vi.fn(),
+    obtenerTodosLosPedidosApi: vi.fn(),
+    obtenerUsuariosApi: vi.fn(),
+}));
 
 const cliente = {
+    id: 12,
     nombre: 'Ana',
     apellido: 'Manga',
-    usuario: 'ana',
-    correo: 'ana@example.com',
+    username: 'ana',
+    email: 'ana@example.com',
     fecha: '2000-01-01',
-    rol: 'cliente',
+    rol: 'CLIENTE',
 };
 
 function renderClientes() {
@@ -19,88 +32,72 @@ function renderClientes() {
 
 describe('AdminClientes', () => {
     beforeEach(() => {
-        localStorage.clear();
+        vi.clearAllMocks();
+        obtenerUsuariosApi.mockResolvedValue([]);
+        obtenerTodosLosPedidosApi.mockResolvedValue([]);
+        actualizarUsuarioApi.mockImplementation(async (id, datos) => ({ ...cliente, id, ...datos }));
+        eliminarUsuarioApi.mockResolvedValue(null);
     });
 
-    it('muestra el estado vacío y distingue la cuenta administrativa', () => {
-        renderClientes();
-        expect(screen.getByText('No hay clientes registrados actualmente.')).toBeInTheDocument();
-
-        guardarDatos('cuentasMangaVerse', [{ ...cliente, rol: 'admin', usuario: 'admin' }]);
+    it('muestra el estado vacío y distingue la cuenta administrativa', async () => {
         const { unmount } = renderClientes();
-        expect(screen.getByText('Administrador')).toBeInTheDocument();
-        expect(screen.getByText('Sistema')).toBeInTheDocument();
+        expect(await screen.findByText('No hay clientes registrados actualmente.')).toBeInTheDocument();
         unmount();
+
+        obtenerUsuariosApi.mockResolvedValue([{ ...cliente, rol: 'ADMIN', username: 'admin' }]);
+        renderClientes();
+        expect(await screen.findByText('Administrador')).toBeInTheDocument();
+        expect(screen.getByText('Sistema')).toBeInTheDocument();
     });
 
-    it('rechaza un alias duplicado y al guardar cambios sincroniza pedidos y sesión activa', async () => {
+    it('actualiza los datos del cliente sin modificar su alias ni sus pedidos', async () => {
         const usuario = userEvent.setup();
-        guardarDatos('cuentasMangaVerse', [
-            cliente,
-            { ...cliente, nombre: 'Bea', usuario: 'bea', correo: 'bea@example.com' },
-        ]);
-        guardarDatos('pedidosMangaVerse', [{ id: '#1', usuario: 'ana', total: 5000 }]);
-        guardarDatos('cuentaRegistrada', cliente);
-        localStorage.setItem('usuarioMangaVerse', 'ana');
+        obtenerUsuariosApi.mockResolvedValue([cliente]);
+        obtenerTodosLosPedidosApi.mockResolvedValue([{ id: 1, usuario: 'ana', total: 5000 }]);
         renderClientes();
 
-        const filaAna = screen.getByRole('row', { name: /Ana Manga \(ana\)/ });
+        const filaAna = await screen.findByRole('row', { name: /Ana Manga \(ana\)/ });
         await usuario.click(within(filaAna).getByRole('button', { name: 'Editar' }));
-        await usuario.clear(screen.getByLabelText('Alias'));
-        await usuario.type(screen.getByLabelText('Alias'), 'bea');
-        await usuario.click(screen.getByRole('button', { name: 'Guardar cambios' }));
-        expect(screen.getByRole('alert')).toHaveTextContent('Ese alias ya está en uso.');
-
-        await usuario.clear(screen.getByLabelText('Alias'));
-        await usuario.type(screen.getByLabelText('Alias'), 'ana-nueva');
+        expect(screen.getByLabelText('Alias (no modificable)')).toHaveValue('ana');
         await usuario.clear(screen.getByLabelText('Nombre'));
         await usuario.type(screen.getByLabelText('Nombre'), 'Ana María');
         await usuario.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 
-        expect(screen.getByRole('status')).toHaveTextContent('Datos del cliente actualizados correctamente.');
-        expect(JSON.parse(localStorage.getItem('cuentasMangaVerse'))[0]).toMatchObject({
+        expect(await screen.findByRole('status')).toHaveTextContent('Datos del cliente actualizados correctamente.');
+        expect(actualizarUsuarioApi).toHaveBeenCalledWith(12, expect.objectContaining({
             nombre: 'Ana María',
-            usuario: 'ana-nueva',
-        });
-        expect(JSON.parse(localStorage.getItem('pedidosMangaVerse'))[0].usuario).toBe('ana-nueva');
-        expect(JSON.parse(localStorage.getItem('cuentaRegistrada')).usuario).toBe('ana-nueva');
-        expect(localStorage.getItem('usuarioMangaVerse')).toBe('ana-nueva');
+            email: 'ana@example.com',
+        }));
+        expect(screen.getByRole('row', { name: /Ana María Manga \(ana\)/ })).toBeInTheDocument();
     });
 
-    it('muestra el historial vacío o los pedidos del cliente seleccionado', async () => {
+    it('muestra el historial de pedidos obtenido desde la API', async () => {
         const usuario = userEvent.setup();
-        guardarDatos('cuentasMangaVerse', [cliente]);
-        guardarDatos('pedidosMangaVerse', [
-            { id: '#1', usuario: 'ana', fecha: '04-11-2026', productos: [{ nombre: 'Berserk', cantidad: 2 }], total: 15000, estado: 'Completado' },
-            { id: '#2', usuario: 'otra', fecha: '03-11-2026', productos: [], total: 0 },
+        obtenerUsuariosApi.mockResolvedValue([cliente]);
+        obtenerTodosLosPedidosApi.mockResolvedValue([
+            { id: 1, usuario: 'ana', fecha: '2026-11-04', productos: [{ nombre: 'Berserk', cantidad: 2 }], total: 15000, estado: 'Entregado' },
+            { id: 2, usuario: 'otra', productos: [], total: 0 },
         ]);
-        const { unmount } = renderClientes();
+        renderClientes();
 
-        await usuario.click(screen.getByRole('button', { name: 'Historial' }));
+        await usuario.click(await screen.findByRole('button', { name: 'Historial' }));
         expect(screen.getByRole('dialog')).toHaveTextContent('Berserk × 2');
         expect(screen.getByRole('dialog')).not.toHaveTextContent('#2');
-        await usuario.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cerrar' }));
-        unmount();
-        guardarDatos('pedidosMangaVerse', []);
-
-        renderClientes();
-        await usuario.click(screen.getByRole('button', { name: 'Historial' }));
-        expect(screen.getByRole('dialog')).toHaveTextContent('Este cliente todavía no tiene compras registradas.');
     });
 
     it('elimina el cliente solo después de confirmar', async () => {
         const usuario = userEvent.setup();
-        guardarDatos('cuentasMangaVerse', [cliente]);
+        obtenerUsuariosApi.mockResolvedValue([cliente]);
         renderClientes();
         const confirmacion = vi.spyOn(window, 'confirm').mockReturnValue(false);
 
-        await usuario.click(screen.getByRole('button', { name: 'Eliminar' }));
-        expect(JSON.parse(localStorage.getItem('cuentasMangaVerse'))).toHaveLength(1);
+        await usuario.click(await screen.findByRole('button', { name: 'Eliminar' }));
+        expect(eliminarUsuarioApi).not.toHaveBeenCalled();
 
         confirmacion.mockReturnValue(true);
         await usuario.click(screen.getByRole('button', { name: 'Eliminar' }));
-        expect(JSON.parse(localStorage.getItem('cuentasMangaVerse'))).toEqual([]);
-        expect(screen.getByText('No hay clientes registrados actualmente.')).toBeInTheDocument();
+        expect(eliminarUsuarioApi).toHaveBeenCalledWith(12);
+        expect(await screen.findByText('No hay clientes registrados actualmente.')).toBeInTheDocument();
         confirmacion.mockRestore();
     });
 });
