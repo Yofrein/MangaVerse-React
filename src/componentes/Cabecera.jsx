@@ -2,15 +2,16 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Buscador from './Buscador';
 import CerrarSesion from './CerrarSesion';
 import { obtenerCuentaActiva } from '../data/almacenamiento';
-import '../css/estilos.css'
-import '../css/menu.css'
-import '../css/index.css'
+import '../css/estilos.css';
+import '../css/menu.css';
+import '../css/index.css';
 
 function Cabecera() {
     const navegar = useNavigate();
     const ubicacion = useLocation();
-    const usuario = localStorage.getItem('usuarioMangaVerse');
-    const rol = obtenerCuentaActiva()?.rol || '';
+    const cuenta = obtenerCuentaActiva();
+    const usuario = cuenta?.usuario || '';
+    const esAdmin = cuenta?.rol?.toUpperCase() === 'ADMIN';
 
     const manejarBusqueda = (texto) => {
         if (texto) navegar(`/catalogo?buscar=${encodeURIComponent(texto)}`);
@@ -42,7 +43,7 @@ function Cabecera() {
                         <li>
                             {usuario ? (
                                 <div className="nav-account">
-                                    <Link to={rol === 'admin' ? '/admin-dashboard' : '/mi-cuenta'} className="nav-links-right">
+                                    <Link to={esAdmin ? '/admin-dashboard' : '/mi-cuenta'} className="nav-links-right">
                                         <img src="img/User.png" alt="" className="nav-icon" />
                                         <span>{usuario}</span>
                                     </Link>
@@ -59,7 +60,7 @@ function Cabecera() {
                 </nav>
             </header>
         </>
-    )
+    );
 }
 
-export default Cabecera
+export default Cabecera;

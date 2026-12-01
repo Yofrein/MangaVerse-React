@@ -38,9 +38,8 @@ describe('Cabecera', () => {
     it('muestra la acción de cerrar sesión junto a la cuenta iniciada', async () => {
         const usuario = userEvent.setup();
         localStorage.setItem('usuarioMangaVerse', 'lector');
-        localStorage.setItem('cuentasMangaVerse', JSON.stringify([
-            { usuario: 'lector', rol: 'cliente' },
-        ]));
+        localStorage.setItem('tokenMangaVerse', 'token-de-prueba');
+        localStorage.setItem('rolMangaVerse', 'CLIENTE');
         renderCabecera();
 
         const botonCerrarSesion = screen.getByRole('button', { name: 'Cerrar sesión' });
