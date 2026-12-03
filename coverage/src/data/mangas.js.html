@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="../../base.css" />
     <link rel="shortcut icon" type="image/x-icon" href="../../favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="../../theme.js"></script>
     <style type='text/css'>
         .coverage-summary .sorter {
             background-image: url(../../sort-arrow-sprite.png);
@@ -19,6 +20,16 @@
 <body>
 <div class='wrapper'>
     <div class='pad1'>
+        
+        <label class="theme-select quiet">
+            Theme
+            <select id="themeSelect" autocomplete="off">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="legacy">Legacy</option>
+            </select>
+        </label>
+
         <h1><a href="../../index.html">All files</a> / <a href="index.html">src/data</a> mangas.js</h1>
         <div class='clearfix'>
             
@@ -78,7 +89,7 @@
 <a name='L13'></a><a href='#L13'>13</a>
 <a name='L14'></a><a href='#L14'>14</a>
 <a name='L15'></a><a href='#L15'>15</a>
-<a name='L16'></a><a href='#L16'>16</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">21x</span>
+<a name='L16'></a><a href='#L16'>16</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">20x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -94,20 +105,20 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">export const mangas = [
-    { id: 1,  titulo: 'Golden Kamuy 01',               genero: 'seinen', editorial: 'ovni',   autor: 'satoru-noda',         precio: 12990, img: '/img/Mangas/Golden kamuy 01.png' },
-    { id: 2,  titulo: 'Jujutsu Kaisen 29',             genero: 'shonen', editorial: 'panini', autor: 'gege-akutami',        precio: 15990, img: '/img/Mangas/Jujutsu kaisen 29.jpg' },
-    { id: 3,  titulo: 'Chainsaw Man 24',               genero: 'shonen', editorial: 'norma',  autor: 'tatsuki-fujimoto',    precio: 13490, img: '/img/Mangas/Chainsaw man 24.png' },
-    { id: 4,  titulo: 'One piece 59',                  genero: 'shonen', editorial: 'ivrea',  autor: 'eiichiro-oda',        precio: 9990,  img: '/img/Mangas/One piece 59.jpg' },
-    { id: 5,  titulo: 'Inuyasha 25',                   genero: 'shonen', editorial: 'ivrea',  autor: 'rumiko-takahashi',    precio: 11990, img: '/img/Mangas/Inuyasha 25.jpg' },
-    { id: 6,  titulo: 'Berserk 01',                    genero: 'seinen', editorial: 'panini', autor: 'kentaro-miura',       precio: 24990, img: '/img/Mangas/Berserk 01.jpg' },
-    { id: 7,  titulo: 'Blue lock 11',                  genero: 'shonen', editorial: 'ivrea',  autor: 'muneyuki-kaneshiro',  precio: 12490, img: '/img/Mangas/Blue lock 11.jpg' },
-    { id: 8,  titulo: 'Mashle 17',                     genero: 'shonen', editorial: 'panini', autor: 'hajime-komoto',       precio: 10990, img: '/img/Mangas/Mashle 17.jpg' },
-    { id: 9,  titulo: 'Shingeki no kyojin 22',         genero: 'seinen', editorial: 'ovni',   autor: 'hajime-isayama',      precio: 17990, img: '/img/Mangas/Shingeki 22.jpg' },
-    { id: 10, titulo: 'Saint Seiya: The lost canva 01', genero: 'shonen', editorial: 'panini', autor: 'masami-kurumada',     precio: 11490, img: '/img/Mangas/Saint seya the lost canva 01.jpg' },
-    { id: 11, titulo: 'Rurouni kenshin 12',            genero: 'shonen', editorial: 'norma',  autor: 'nobuhiro-watsuki',    precio: 9490,  img: '/img/Mangas/Rurouni kenshin 12.jpg' },
-    { id: 12, titulo: 'Demon slayer 08',               genero: 'shonen', editorial: 'ivrea',  autor: 'koyoharu-gotouge',    precio: 10990, img: '/img/Mangas/Demon slayer 08.png' },
-    { id: 13, titulo: 'My hero academia 05',           genero: 'shonen', editorial: 'ivrea',  autor: 'kohei-horikoshi',     precio: 9990,  img: '/img/Mangas/My hero academia 05.jpg' },
-    { id: 14, titulo: 'Blue period 06',                genero: 'seinen', editorial: 'panini', autor: 'tsubasa-yamaguchi',   precio: 14990, img: '/img/Mangas/Blue period 06.jpg' },
+    { id: 1,  titulo: 'Golden Kamuy 01',               genero: 'seinen', editorial: 'ovni',   autor: 'satoru-noda',        precio: 12990, img: '/img/Mangas/Golden kamuy 01.png', masVendido: true, ordenMasVendido: 2, descripcion: 'Búsqueda de oro en Hokkaido' },
+    { id: 2,  titulo: 'Jujutsu Kaisen 29',             genero: 'shonen', editorial: 'panini', autor: 'gege-akutami',        precio: 15990, img: '/img/Mangas/Jujutsu kaisen 29.jpg', masVendido: true, ordenMasVendido: 4, descripcion: 'Batalla decisiva en Shinjuku' },
+    { id: 3,  titulo: 'Chainsaw Man 24',               genero: 'shonen', editorial: 'norma',  autor: 'tatsuki-fujimoto',    precio: 13490, img: '/img/Mangas/Chainsaw man 24.png', destacadoCarrusel: true, ordenCarrusel: 4, descripcion: 'Arco del Demonio de la Guerra' },
+    { id: 4,  titulo: 'One piece 59',                  genero: 'shonen', editorial: 'ivrea',  autor: 'eiichiro-oda',        precio: 9990,  img: '/img/Mangas/One piece 59.jpg', masVendido: true, ordenMasVendido: 7, descripcion: 'Guerra de Marineford' },
+    { id: 5,  titulo: 'Inuyasha 25',                   genero: 'shonen', editorial: 'ivrea',  autor: 'rumiko-takahashi',   precio: 11990, img: '/img/Mangas/Inuyasha 25.jpg', masVendido: true, ordenMasVendido: 3, descripcion: 'La perla de Shikon' },
+    { id: 6,  titulo: 'Berserk 01',                    genero: 'seinen', editorial: 'panini', autor: 'kentaro-miura',      precio: 24990, img: '/img/Mangas/Berserk 01.jpg', destacadoCarrusel: true, ordenCarrusel: 1, descripcion: 'Edición definitiva de lujo' },
+    { id: 7,  titulo: 'Blue lock 11',                  genero: 'shonen', editorial: 'ivrea',  autor: 'muneyuki-kaneshiro', precio: 12490, img: '/img/Mangas/Blue lock 11.jpg', destacadoCarrusel: true, ordenCarrusel: 2, descripcion: 'Arco de selección secundaria' },
+    { id: 8,  titulo: 'Mashle 17',                     genero: 'shonen', editorial: 'panini', autor: 'hajime-komoto',      precio: 10990, img: '/img/Mangas/Mashle 17.jpg', masVendido: true, ordenMasVendido: 5, descripcion: 'Magia y músculos' },
+    { id: 9,  titulo: 'Shingeki no kyojin 22',         genero: 'seinen', editorial: 'ovni',   autor: 'hajime-isayama',     precio: 17990, img: '/img/Mangas/Shingeki 22.jpg', masVendido: true, ordenMasVendido: 10, descripcion: 'Más allá de los muros' },
+    { id: 10, titulo: 'Saint Seiya: The lost canva 01', genero: 'shonen', editorial: 'panini', autor: 'masami-kurumada',    precio: 11490, img: '/img/Mangas/Saint seya the lost canva 01.jpg', masVendido: true, ordenMasVendido: 9, descripcion: 'Guerra Santa del Siglo XVIII' },
+    { id: 11, titulo: 'Rurouni kenshin 12',            genero: 'shonen', editorial: 'norma',  autor: 'nobuhiro-watsuki',   precio: 9490,  img: '/img/Mangas/Rurouni kenshin 12.jpg', masVendido: true, ordenMasVendido: 8, descripcion: 'Kyoto en llamas' },
+    { id: 12, titulo: 'Demon slayer 08',               genero: 'shonen', editorial: 'ivrea',  autor: 'koyoharu-gotouge',   precio: 10990, img: '/img/Mangas/Demon slayer 08.png', masVendido: true, ordenMasVendido: 1, descripcion: 'Tren infinito' },
+    { id: 13, titulo: 'My hero academia 05',           genero: 'shonen', editorial: 'ivrea',  autor: 'kohei-horikoshi',    precio: 9990,  img: '/img/Mangas/My hero academia 05.jpg', masVendido: true, ordenMasVendido: 6, descripcion: 'Festival deportivo U.A.' },
+    { id: 14, titulo: 'Blue period 06',                genero: 'seinen', editorial: 'panini', autor: 'tsubasa-yamaguchi',  precio: 14990, img: '/img/Mangas/Blue period 06.jpg', destacadoCarrusel: true, ordenCarrusel: 3, descripcion: 'Exámenes de admisión de Tokio' },
 ];</pre></td></tr></table></pre>
 
                 <div class='push'></div><!-- for sticky footer -->
@@ -115,7 +126,7 @@
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-11-04T22:04:54.766Z
+                at 2026-12-03T06:34:12.795Z
             </div>
         <script src="../../prettify.js"></script>
         <script>
