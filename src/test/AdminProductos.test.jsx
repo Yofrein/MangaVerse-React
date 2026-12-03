@@ -115,6 +115,32 @@ describe('AdminProductos', () => {
             descuentoPorcentaje: 0,
         });
         expect(guardado.imagen).toMatch(/^data:image\/png;base64,/);
+        expect(crearProductoApi).toHaveBeenCalledWith(expect.objectContaining({
+            nombre: 'Manga nuevo',
+            titulo: 'Manga nuevo',
+            genero: 'fantasia',
+            precio: 12000,
+            stock: 8,
+            img: '',
+            imagen: expect.stringMatching(/^data:image\/png;base64,/),
+        }));
+    });
+
+    it('rechaza títulos en blanco antes de llamar al servidor', async () => {
+        const usuario = userEvent.setup();
+        guardarDatos('productosMangaVerse', []);
+        renderProductos();
+
+        await usuario.click(screen.getByRole('button', { name: '+ Agregar Nuevo Manga' }));
+        await rellenarProducto(usuario);
+        await usuario.clear(screen.getByLabelText('Título'));
+        await usuario.type(screen.getByLabelText('Título'), '   ');
+        await usuario.selectOptions(screen.getByLabelText('Género'), 'shonen');
+        await usuario.click(screen.getByRole('button', { name: 'Guardar', exact: true }));
+
+        expect(screen.getByText('Escribe el título del manga.')).toBeInTheDocument();
+        expect(crearProductoApi).not.toHaveBeenCalled();
+        expect(JSON.parse(localStorage.getItem('productosMangaVerse'))).toEqual([]);
     });
 
     it('rechaza archivos que no son imágenes y portadas mayores a 1 MB', async () => {

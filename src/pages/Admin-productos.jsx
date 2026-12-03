@@ -135,59 +135,57 @@ function AdminProductos() {
 
     const guardarProducto = async (evento) => {
         evento.preventDefault();
-        const datos = new FormData(evento.currentTarget);
-        const archivo = evento.currentTarget.elements.namedItem('imagen').files[0];
-        let imagen = productoActual.imagen || productoActual.img || '';
-
-        if (archivo && archivo.size > 0) {
-            if (!archivo.type.startsWith('image/')) {
-                setErrorImagen('Selecciona un archivo de imagen válido.');
-                return;
-            }
-            if (archivo.size > TAMANO_MAXIMO_IMAGEN) {
-                setErrorImagen('La imagen debe pesar 1 MB o menos.');
-                return;
-            }
-            try {
-                imagen = await leerImagenComoDataUrl(archivo);
-            } catch (error) {
-                if (error instanceof Error) {
-                    setErrorImagen(error.message);
-                    return;
-                }
-                throw error;
-            }
-        }
-        if (!imagen) {
-            setErrorImagen('Selecciona una imagen para el manga.');
-            return;
-        }
-
-        const titulo = datos.get('titulo').trim();
-        const payload = {
-            nombre: titulo,
-            titulo,
-            precio: Number(datos.get('precio')),
-            stock: Number(datos.get('stock')),
-            genero: generoSeleccionado,
-            editorial: productoActual.editorial || '',
-            autor: productoActual.autor || '',
-            descripcion: productoActual.descripcion || '',
-            ofertaActiva,
-            descuentoPorcentaje: ofertaActiva ? Number(datos.get('descuentoPorcentaje')) : 0,
-            masVendido: Boolean(productoActual.masVendido),
-            ordenMasVendido: productoActual.ordenMasVendido ?? null,
-            destacadoCarrusel: Boolean(productoActual.destacadoCarrusel),
-            ordenCarrusel: productoActual.ordenCarrusel ?? null,
-            img: imagen.startsWith('data:') ? '' : imagen,
-            imagen,
-        };
-
+        if (guardando) return;
         setGuardando(true);
+        setErrorImagen('');
         setErrorApi('');
         setMensaje('');
 
         try {
+            const datos = new FormData(evento.currentTarget);
+            const titulo = String(datos.get('titulo') || '').trim();
+            if (!titulo) {
+                setErrorImagen('Escribe el título del manga.');
+                return;
+            }
+
+            const archivo = evento.currentTarget.elements.namedItem('imagen').files[0];
+            let imagen = productoActual.imagen || productoActual.img || '';
+            if (archivo && archivo.size > 0) {
+                if (!archivo.type.startsWith('image/')) {
+                    setErrorImagen('Selecciona un archivo de imagen válido.');
+                    return;
+                }
+                if (archivo.size > TAMANO_MAXIMO_IMAGEN) {
+                    setErrorImagen('La imagen debe pesar 1 MB o menos.');
+                    return;
+                }
+                imagen = await leerImagenComoDataUrl(archivo);
+            }
+            if (!imagen) {
+                setErrorImagen('Selecciona una imagen para el manga.');
+                return;
+            }
+
+            const payload = {
+                nombre: titulo,
+                titulo,
+                precio: Number(datos.get('precio')),
+                stock: Number(datos.get('stock')),
+                genero: generoSeleccionado,
+                editorial: productoActual.editorial || '',
+                autor: productoActual.autor || '',
+                descripcion: productoActual.descripcion || '',
+                ofertaActiva,
+                descuentoPorcentaje: ofertaActiva ? Number(datos.get('descuentoPorcentaje')) : 0,
+                masVendido: Boolean(productoActual.masVendido),
+                ordenMasVendido: productoActual.ordenMasVendido ?? null,
+                destacadoCarrusel: Boolean(productoActual.destacadoCarrusel),
+                ordenCarrusel: productoActual.ordenCarrusel ?? null,
+                img: imagen.startsWith('data:') ? '' : imagen,
+                imagen,
+            };
+
             const respuesta = productoActual.id
                 ? await actualizarProductoApi(productoActual.id, payload)
                 : await crearProductoApi(payload);
@@ -201,7 +199,11 @@ function AdminProductos() {
             setProductoActual(null);
             setMensaje(productoActual.id ? 'Producto actualizado en el servidor.' : 'Producto creado en el servidor.');
         } catch (error) {
-            setErrorImagen(error.message || 'No se pudo guardar el producto en el servidor.');
+            if (error instanceof Error) {
+                setErrorImagen(error.message || 'No se pudo guardar el producto en el servidor.');
+            } else {
+                throw error;
+            }
         } finally {
             setGuardando(false);
         }

@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="../../base.css" />
     <link rel="shortcut icon" type="image/x-icon" href="../../favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="../../theme.js"></script>
     <style type='text/css'>
         .coverage-summary .sorter {
             background-image: url(../../sort-arrow-sprite.png);
@@ -19,34 +20,44 @@
 <body>
 <div class='wrapper'>
     <div class='pad1'>
+        
+        <label class="theme-select quiet">
+            Theme
+            <select id="themeSelect" autocomplete="off">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="legacy">Legacy</option>
+            </select>
+        </label>
+
         <h1><a href="../../index.html">All files</a> / <a href="index.html">src/pages</a> Home.jsx</h1>
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">94.73% </span>
+                <span class="strong">56.09% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>36/38</span>
+                <span class='fraction'>23/41</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">85.71% </span>
+                <span class="strong">14.28% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>12/14</span>
+                <span class='fraction'>5/35</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">95.65% </span>
+                <span class="strong">70.58% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>22/23</span>
+                <span class='fraction'>12/17</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">100% </span>
+                <span class="strong">57.14% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>32/32</span>
+                <span class='fraction'>20/35</span>
             </div>
         
             
@@ -61,7 +72,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line high'></div>
+    <div class='status-line medium'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -254,95 +265,7 @@
 <a name='L189'></a><a href='#L189'>189</a>
 <a name='L190'></a><a href='#L190'>190</a>
 <a name='L191'></a><a href='#L191'>191</a>
-<a name='L192'></a><a href='#L192'>192</a>
-<a name='L193'></a><a href='#L193'>193</a>
-<a name='L194'></a><a href='#L194'>194</a>
-<a name='L195'></a><a href='#L195'>195</a>
-<a name='L196'></a><a href='#L196'>196</a>
-<a name='L197'></a><a href='#L197'>197</a>
-<a name='L198'></a><a href='#L198'>198</a>
-<a name='L199'></a><a href='#L199'>199</a>
-<a name='L200'></a><a href='#L200'>200</a>
-<a name='L201'></a><a href='#L201'>201</a>
-<a name='L202'></a><a href='#L202'>202</a>
-<a name='L203'></a><a href='#L203'>203</a>
-<a name='L204'></a><a href='#L204'>204</a>
-<a name='L205'></a><a href='#L205'>205</a>
-<a name='L206'></a><a href='#L206'>206</a>
-<a name='L207'></a><a href='#L207'>207</a>
-<a name='L208'></a><a href='#L208'>208</a>
-<a name='L209'></a><a href='#L209'>209</a>
-<a name='L210'></a><a href='#L210'>210</a>
-<a name='L211'></a><a href='#L211'>211</a>
-<a name='L212'></a><a href='#L212'>212</a>
-<a name='L213'></a><a href='#L213'>213</a>
-<a name='L214'></a><a href='#L214'>214</a>
-<a name='L215'></a><a href='#L215'>215</a>
-<a name='L216'></a><a href='#L216'>216</a>
-<a name='L217'></a><a href='#L217'>217</a>
-<a name='L218'></a><a href='#L218'>218</a>
-<a name='L219'></a><a href='#L219'>219</a>
-<a name='L220'></a><a href='#L220'>220</a>
-<a name='L221'></a><a href='#L221'>221</a>
-<a name='L222'></a><a href='#L222'>222</a>
-<a name='L223'></a><a href='#L223'>223</a>
-<a name='L224'></a><a href='#L224'>224</a>
-<a name='L225'></a><a href='#L225'>225</a>
-<a name='L226'></a><a href='#L226'>226</a>
-<a name='L227'></a><a href='#L227'>227</a>
-<a name='L228'></a><a href='#L228'>228</a>
-<a name='L229'></a><a href='#L229'>229</a>
-<a name='L230'></a><a href='#L230'>230</a>
-<a name='L231'></a><a href='#L231'>231</a>
-<a name='L232'></a><a href='#L232'>232</a>
-<a name='L233'></a><a href='#L233'>233</a>
-<a name='L234'></a><a href='#L234'>234</a>
-<a name='L235'></a><a href='#L235'>235</a>
-<a name='L236'></a><a href='#L236'>236</a>
-<a name='L237'></a><a href='#L237'>237</a>
-<a name='L238'></a><a href='#L238'>238</a>
-<a name='L239'></a><a href='#L239'>239</a>
-<a name='L240'></a><a href='#L240'>240</a>
-<a name='L241'></a><a href='#L241'>241</a>
-<a name='L242'></a><a href='#L242'>242</a>
-<a name='L243'></a><a href='#L243'>243</a>
-<a name='L244'></a><a href='#L244'>244</a>
-<a name='L245'></a><a href='#L245'>245</a>
-<a name='L246'></a><a href='#L246'>246</a>
-<a name='L247'></a><a href='#L247'>247</a>
-<a name='L248'></a><a href='#L248'>248</a>
-<a name='L249'></a><a href='#L249'>249</a>
-<a name='L250'></a><a href='#L250'>250</a>
-<a name='L251'></a><a href='#L251'>251</a>
-<a name='L252'></a><a href='#L252'>252</a>
-<a name='L253'></a><a href='#L253'>253</a>
-<a name='L254'></a><a href='#L254'>254</a>
-<a name='L255'></a><a href='#L255'>255</a>
-<a name='L256'></a><a href='#L256'>256</a>
-<a name='L257'></a><a href='#L257'>257</a>
-<a name='L258'></a><a href='#L258'>258</a>
-<a name='L259'></a><a href='#L259'>259</a>
-<a name='L260'></a><a href='#L260'>260</a>
-<a name='L261'></a><a href='#L261'>261</a>
-<a name='L262'></a><a href='#L262'>262</a>
-<a name='L263'></a><a href='#L263'>263</a>
-<a name='L264'></a><a href='#L264'>264</a>
-<a name='L265'></a><a href='#L265'>265</a>
-<a name='L266'></a><a href='#L266'>266</a>
-<a name='L267'></a><a href='#L267'>267</a>
-<a name='L268'></a><a href='#L268'>268</a>
-<a name='L269'></a><a href='#L269'>269</a>
-<a name='L270'></a><a href='#L270'>270</a>
-<a name='L271'></a><a href='#L271'>271</a>
-<a name='L272'></a><a href='#L272'>272</a>
-<a name='L273'></a><a href='#L273'>273</a>
-<a name='L274'></a><a href='#L274'>274</a>
-<a name='L275'></a><a href='#L275'>275</a>
-<a name='L276'></a><a href='#L276'>276</a>
-<a name='L277'></a><a href='#L277'>277</a>
-<a name='L278'></a><a href='#L278'>278</a>
-<a name='L279'></a><a href='#L279'>279</a>
-<a name='L280'></a><a href='#L280'>280</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L192'></a><a href='#L192'>192</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -352,29 +275,18 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">531x</span>
-<span class="cline-any cline-yes">15x</span>
-<span class="cline-any cline-yes">56x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -383,46 +295,43 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">42x</span>
+<span class="cline-any cline-yes">18x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">42x</span>
+<span class="cline-any cline-yes">69x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -434,7 +343,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -446,21 +354,22 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -495,11 +404,11 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">30x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -507,7 +416,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -515,7 +423,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -523,7 +430,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -531,7 +437,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -539,7 +444,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -547,113 +451,78 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { useRef } from 'react'
-import '../css/estilos.css'
-import '../css/menu.css'
-import '../css/index.css'
-import BeneficioTienda from '../componentes/BeneficioTienda'
-import { agregarAlCarrito, obtenerProductos } from '../data/almacenamiento'
-import { mangas } from '../data/mangas'
-import PrecioProducto from '../componentes/PrecioProducto'
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { useEffect, useRef, useState } from 'react';
+import { Alert } from 'react-bootstrap';
+import '../css/estilos.css';
+import '../css/menu.css';
+import '../css/index.css';
+import BeneficioTienda from '../componentes/BeneficioTienda';
+import { agregarAlCarrito, guardarDatos, obtenerProductos } from '../data/almacenamiento';
+import { obtenerProductosApi } from '../services/api';
+import TarjetaManga from '../componentes/TarjetaManga';
+import TarjetaMangaCarrusel from '../componentes/TarjetaMangaCarrusel';
 &nbsp;
 function Home() {
     const pistaCarrusel = useRef(null);
-    const productos = obtenerProductos();
-    const obtenerManga = (id) =&gt; productos.find((manga) =&gt; manga.id === id) || <span class="branch-1 cbranch-no" title="branch not covered" >mangas.<span class="fstat-no" title="function not covered" >find((m</span>anga) =&gt; <span class="cstat-no" title="statement not covered" >manga.id === id)</span>;</span>
-    const agregarManga = (id) =&gt; agregarAlCarrito(obtenerManga(id));
-    const mostrarPrecio = (id) =&gt; &lt;PrecioProducto producto={obtenerManga(id)} /&gt;;
-    const desplazarCarrusel = (direccion) =&gt; {
-        const pista = pistaCarrusel.current;
-        const tarjeta = pista?.querySelector('.recuadro-mangas');
-        <span class="missing-if-branch" title="if path not taken" >I</span>if (!pista || !tarjeta) <span class="cstat-no" title="statement not covered" >return;</span>
+    const [productos, setProductos] = useState(() =&gt; obtenerProductos());
+    const [errorApi, setErrorApi] = useState('');
 &nbsp;
-        const distancia = tarjeta.getBoundingClientRect().width + 20;
-        if (direccion &gt; 0 &amp;&amp; pista.scrollLeft + pista.clientWidth &gt;= pista.scrollWidth - 50) {
-            pista.scrollTo({ left: 0, behavior: 'smooth' });
-        } else if (direccion &lt; 0 &amp;&amp; pista.scrollLeft &lt;= 30) {
-            pista.scrollTo({ left: pista.scrollWidth, behavior: 'smooth' });
+    useEffect(() =&gt; {
+        let activo = true;
+        obtenerProductosApi()
+            .<span class="fstat-no" title="function not covered" >then((l</span>ista) =&gt; {
+<span class="cstat-no" title="statement not covered" >                if (!activo || !Array.isArray(lista)) <span class="cstat-no" title="statement not covered" >return;</span></span>
+                const normalizados = <span class="cstat-no" title="statement not covered" >lista.<span class="fstat-no" title="function not covered" >map((p</span>) =&gt; (<span class="cstat-no" title="statement not covered" >{</span></span>
+                    ...p,
+                    titulo: p.titulo || p.nombre || '',
+                    img: p.img || p.imagen || '',
+                    imagen: p.imagen || p.img || '',
+                    stock: Number(p.stock) || 0,
+                    ofertaActiva: Boolean(p.ofertaActiva),
+                    descuentoPorcentaje: Number(p.descuentoPorcentaje) || 0,
+                }));
+<span class="cstat-no" title="statement not covered" >                setProductos(normalizados);</span>
+<span class="cstat-no" title="statement not covered" >                guardarDatos('productosMangaVerse', normalizados);</span>
+            })
+            .catch((error) =&gt; {
+                if (activo) setErrorApi(error.message || <span class="branch-1 cbranch-no" title="branch not covered" >'No se pudo actualizar el catálogo desde el servidor.')</span>;
+            });
+        return () =&gt; {
+            activo = false;
+        };
+    }, []);
+&nbsp;
+    const mangasCarrusel = productos
+        .filter((manga) =&gt; manga.destacadoCarrusel)
+        .sort((primero, segundo) =&gt; primero.ordenCarrusel - segundo.ordenCarrusel);
+    const mangasMasVendidos = productos
+        .filter((manga) =&gt; manga.masVendido)
+        .sort((primero, segundo) =&gt; primero.ordenMasVendido - segundo.ordenMasVendido);
+&nbsp;
+    const manejarAnadirCarrito = (manga) =&gt; agregarAlCarrito(manga);
+&nbsp;
+    const <span class="fstat-no" title="function not covered" >desplazarCarrusel = (d</span>ireccion) =&gt; {
+        const pista = <span class="cstat-no" title="statement not covered" >pistaCarrusel.current;</span>
+        const tarjeta = <span class="cstat-no" title="statement not covered" >pista?.querySelector('.recuadro-mangas');</span>
+<span class="cstat-no" title="statement not covered" >        if (!pista || !tarjeta) <span class="cstat-no" title="statement not covered" >return;</span></span>
+&nbsp;
+        const distancia = <span class="cstat-no" title="statement not covered" >tarjeta.getBoundingClientRect().width + 20;</span>
+<span class="cstat-no" title="statement not covered" >        if (direccion &gt; 0 &amp;&amp; pista.scrollLeft + pista.clientWidth &gt;= pista.scrollWidth - 50) {</span>
+<span class="cstat-no" title="statement not covered" >            pista.scrollTo({ left: 0, behavior: 'smooth' });</span>
+        } else <span class="cstat-no" title="statement not covered" >if (direccion &lt; 0 &amp;&amp; pista.scrollLeft &lt;= 30) {</span>
+<span class="cstat-no" title="statement not covered" >            pista.scrollTo({ left: pista.scrollWidth, behavior: 'smooth' });</span>
         } else {
-            pista.scrollBy({ left: distancia * direccion, behavior: 'smooth' });
+<span class="cstat-no" title="statement not covered" >            pista.scrollBy({ left: distancia * direccion, behavior: 'smooth' });</span>
         }
     };
 &nbsp;
     return (
         &lt;main&gt;
-            {/* Sección de Presentación / Banner Informativo */}
             &lt;section className="seccion-presentacion"&gt;
                 &lt;div className="contenedor-presentacion"&gt;
                     &lt;div className="presentacion-imagen"&gt;
@@ -671,75 +540,30 @@ function Home() {
                 &lt;/div&gt;
             &lt;/section&gt;
 &nbsp;
-            {/* Mangas nuevos (Carrusel en dos columnas) */}
+            {errorApi &amp;&amp; &lt;Alert variant="warning" role="status"&gt;{errorApi} Se muestran los datos guardados localmente.&lt;/Alert&gt;}
+&nbsp;
             &lt;section&gt;
                 &lt;h1 className="titulo-seccion"&gt;&lt;span&gt;Mangas nuevos&lt;/span&gt;&lt;/h1&gt;
             &lt;/section&gt;
 &nbsp;
             &lt;section className="seccion-mangas-nuevos"&gt;
                 &lt;div className="carrusel-contenedor-general"&gt;
-                    {/* Botón Izquierda */}
-                    &lt;button type="button" className="carrusel-btn btn-prev" id="carrusel-prev" aria-label="Mangas anteriores" onClick={() =&gt; desplazarCarrusel(-1)}&gt;&amp;#10094;&lt;/button&gt;
+                    &lt;button type="button" className="carrusel-btn btn-prev" id="carrusel-prev" aria-label="Mangas anteriores" <span class="fstat-no" title="function not covered" >onClick={() =&gt; <span class="cstat-no" title="statement not covered" >d</span>esplazarCarrusel(-1)}&gt;&amp;</span>#10094;&lt;/button&gt;
 &nbsp;
-                    {/* Pista deslizante del carrusel */}
                     &lt;div className="carrusel-pista" id="carrusel-pista" ref={pistaCarrusel}&gt;
-&nbsp;
-                        &lt;div className="recuadro-mangas"&gt;
-                            &lt;div className="manga-info-izquierda"&gt;
-                                &lt;h1&gt;Berserk 01&lt;/h1&gt;
-                                &lt;p className="descripcion-manga"&gt;Edición definitiva de lujo&lt;/p&gt;
-                                &lt;h2&gt;{mostrarPrecio(6)}&lt;/h2&gt;
-                                &lt;button className="anadir-carrito" onClick={() =&gt; agregarManga(6)}&gt;Añadir al carrito&lt;/button&gt;
-                            &lt;/div&gt;
-                            &lt;div className="manga-imagen-derecha"&gt;
-                                &lt;img src="img/Mangas/Berserk 01.jpg" alt="Berserk 01" /&gt;
-                            &lt;/div&gt;
-                        &lt;/div&gt;
-&nbsp;
-                        &lt;div className="recuadro-mangas"&gt;
-                            &lt;div className="manga-info-izquierda"&gt;
-                                &lt;h1&gt;Blue lock 11&lt;/h1&gt;
-                                &lt;p className="descripcion-manga"&gt;Arco de selección secundaria&lt;/p&gt;
-                                &lt;h2&gt;{mostrarPrecio(7)}&lt;/h2&gt;
-                                &lt;button className="anadir-carrito" onClick={() =&gt; agregarManga(7)}&gt;Añadir al carrito&lt;/button&gt;
-                            &lt;/div&gt;
-                            &lt;div className="manga-imagen-derecha"&gt;
-                                &lt;img src="img/Mangas/Blue lock 11.jpg" alt="Blue lock 11" /&gt;
-                            &lt;/div&gt;
-                        &lt;/div&gt;
-&nbsp;
-                        &lt;div className="recuadro-mangas"&gt;
-                            &lt;div className="manga-info-izquierda"&gt;
-                                &lt;h1&gt;Blue period 06&lt;/h1&gt;
-                                &lt;p className="descripcion-manga"&gt;Exámenes de admisión de Tokio&lt;/p&gt;
-                                &lt;h2&gt;{mostrarPrecio(14)}&lt;/h2&gt;
-                                &lt;button className="anadir-carrito" onClick={() =&gt; agregarManga(14)}&gt;Añadir al carrito&lt;/button&gt;
-                            &lt;/div&gt;
-                            &lt;div className="manga-imagen-derecha"&gt;
-                                &lt;img src="img/Mangas/Blue period 06.jpg" alt="Blue period 06" /&gt;
-                            &lt;/div&gt;
-                        &lt;/div&gt;
-&nbsp;
-                        &lt;div className="recuadro-mangas"&gt;
-                            &lt;div className="manga-info-izquierda"&gt;
-                                &lt;h1&gt;Chainsaw man 24&lt;/h1&gt;
-                                &lt;p className="descripcion-manga"&gt;Arco del Demonio de la Guerra&lt;/p&gt;
-                                &lt;h2&gt;{mostrarPrecio(3)}&lt;/h2&gt;
-                                &lt;button className="anadir-carrito" onClick={() =&gt; agregarManga(3)}&gt;Añadir al carrito&lt;/button&gt;
-                            &lt;/div&gt;
-                            &lt;div className="manga-imagen-derecha"&gt;
-                                &lt;img src="img/Mangas/Chainsaw man 24.png" alt="Chainsaw man 24" /&gt;
-                            &lt;/div&gt;
-                        &lt;/div&gt;
-&nbsp;
+                        {mangasCarrusel.map((manga) =&gt; (
+                            &lt;TarjetaMangaCarrusel
+                                key={manga.id}
+                                manga={manga}
+                                onAnadirCarrito={manejarAnadirCarrito}
+                            /&gt;
+                        ))}
                     &lt;/div&gt;
 &nbsp;
-                    {/* Botón Derecha */}
-                    &lt;button type="button" className="carrusel-btn btn-next" id="carrusel-next" aria-label="Mangas siguientes" onClick={() =&gt; desplazarCarrusel(1)}&gt;&amp;#10095;&lt;/button&gt;
+                    &lt;button type="button" className="carrusel-btn btn-next" id="carrusel-next" aria-label="Mangas siguientes" <span class="fstat-no" title="function not covered" >onClick={() =&gt; <span class="cstat-no" title="statement not covered" >d</span>esplazarCarrusel(1)}&gt;&amp;</span>#10095;&lt;/button&gt;
                 &lt;/div&gt;
             &lt;/section&gt;
 &nbsp;
-            {/* Beneficios */}
             &lt;section&gt;
                 &lt;div className="metricas"&gt;
                     &lt;BeneficioTienda imagen="img/Dscto.png" titulo="Envío gratis" descripcion="Por compras superiores a $50.000" /&gt;
@@ -748,7 +572,6 @@ function Home() {
                 &lt;/div&gt;
             &lt;/section&gt;
 &nbsp;
-            {/* Sección de Presentación Inversa (Texto a la izquierda, Imagen a la derecha) */}
             &lt;section className="seccion-presentacion"&gt;
                 &lt;div className="contenedor-presentacion inverso"&gt;
                     &lt;div className="presentacion-texto"&gt;
@@ -765,98 +588,23 @@ function Home() {
                 &lt;/div&gt;
             &lt;/section&gt;
 &nbsp;
-            {/* Más vendido */}
             &lt;section&gt;
                 &lt;h1 className="titulo-seccion"&gt;&lt;span&gt;Lo más vendido&lt;/span&gt;&lt;/h1&gt;
             &lt;/section&gt;
 &nbsp;
             &lt;section className="seccion-mangas-masvendidos"&gt;
                 &lt;div className="recuadro-masvendidos"&gt;
-&nbsp;
-                    &lt;div className="recuadro-mangas-masvendidos"&gt;
-                        &lt;img src="img/Mangas/Demon slayer 08.png" alt="Manga" className="imagen-masvendido" /&gt;
-                        &lt;h1&gt;Demon slayer 08&lt;/h1&gt;
-                        &lt;p className="descripcion-manga"&gt;Tren infinito&lt;/p&gt;
-                        &lt;h2&gt;{mostrarPrecio(12)}&lt;/h2&gt;
-                        &lt;button className="anadir-carrito-chico" onClick={() =&gt; agregarManga(12)}&gt;Añadir al carrito&lt;/button&gt;
-                    &lt;/div&gt;
-&nbsp;
-                    &lt;div className="recuadro-mangas-masvendidos"&gt;
-                        &lt;img src="img/Mangas/Golden kamuy 01.png" alt="Manga" className="imagen-masvendido" /&gt;
-                        &lt;h1&gt;Golden Kamuy 01&lt;/h1&gt;
-                        &lt;p className="descripcion-manga"&gt;Búsqueda de oro en Hokkaido&lt;/p&gt;
-                        &lt;h2&gt;{mostrarPrecio(1)}&lt;/h2&gt;
-                        &lt;button className="anadir-carrito-chico" onClick={() =&gt; agregarManga(1)}&gt;Añadir al carrito&lt;/button&gt;
-                    &lt;/div&gt;
-&nbsp;
-                    &lt;div className="recuadro-mangas-masvendidos"&gt;
-                        &lt;img src="img/Mangas/Inuyasha 25.jpg" alt="Manga" className="imagen-masvendido" /&gt;
-                        &lt;h1&gt;Inuyasha 25&lt;/h1&gt;
-                        &lt;p className="descripcion-manga"&gt;La perla de Shikon&lt;/p&gt;
-                        &lt;h2&gt;{mostrarPrecio(5)}&lt;/h2&gt;
-                        &lt;button className="anadir-carrito-chico" onClick={() =&gt; agregarManga(5)}&gt;Añadir al carrito&lt;/button&gt;
-                    &lt;/div&gt;
-&nbsp;
-                    &lt;div className="recuadro-mangas-masvendidos"&gt;
-                        &lt;img src="img/Mangas/Jujutsu kaisen 29.jpg" alt="Manga" className="imagen-masvendido" /&gt;
-                        &lt;h1&gt;Jujutsu kaisen 29&lt;/h1&gt;
-                        &lt;p className="descripcion-manga"&gt;Batalla decisiva en Shinjuku&lt;/p&gt;
-                        &lt;h2&gt;{mostrarPrecio(2)}&lt;/h2&gt;
-                        &lt;button className="anadir-carrito-chico" onClick={() =&gt; agregarManga(2)}&gt;Añadir al carrito&lt;/button&gt;
-                    &lt;/div&gt;
-&nbsp;
-                    &lt;div className="recuadro-mangas-masvendidos"&gt;
-                        &lt;img src="img/Mangas/Mashle 17.jpg" alt="Manga" className="imagen-masvendido" /&gt;
-                        &lt;h1&gt;Mashle 17&lt;/h1&gt;
-                        &lt;p className="descripcion-manga"&gt;Magia y músculos&lt;/p&gt;
-                        &lt;h2&gt;{mostrarPrecio(8)}&lt;/h2&gt;
-                        &lt;button className="anadir-carrito-chico" onClick={() =&gt; agregarManga(8)}&gt;Añadir al carrito&lt;/button&gt;
-                    &lt;/div&gt;
-&nbsp;
-                    &lt;div className="recuadro-mangas-masvendidos"&gt;
-                        &lt;img src="img/Mangas/My hero academia 05.jpg" alt="Manga" className="imagen-masvendido" /&gt;
-                        &lt;h1&gt;My hero academia 05&lt;/h1&gt;
-                        &lt;p className="descripcion-manga"&gt;Festival deportivo U.A.&lt;/p&gt;
-                        &lt;h2&gt;{mostrarPrecio(13)}&lt;/h2&gt;
-                        &lt;button className="anadir-carrito-chico" onClick={() =&gt; agregarManga(13)}&gt;Añadir al carrito&lt;/button&gt;
-                    &lt;/div&gt;
-&nbsp;
-                    &lt;div className="recuadro-mangas-masvendidos"&gt;
-                        &lt;img src="img/Mangas/One piece 59.jpg" alt="Manga" className="imagen-masvendido" /&gt;
-                        &lt;h1&gt;One piece 59&lt;/h1&gt;
-                        &lt;p className="descripcion-manga"&gt;Guerra de Marineford&lt;/p&gt;
-                        &lt;h2&gt;{mostrarPrecio(4)}&lt;/h2&gt;
-                        &lt;button className="anadir-carrito-chico" onClick={() =&gt; agregarManga(4)}&gt;Añadir al carrito&lt;/button&gt;
-                    &lt;/div&gt;
-&nbsp;
-                    &lt;div className="recuadro-mangas-masvendidos"&gt;
-                        &lt;img src="img/Mangas/Rurouni kenshin 12.jpg" alt="Manga" className="imagen-masvendido" /&gt;
-                        &lt;h1&gt;Rurouni kenshin 12&lt;/h1&gt;
-                        &lt;p className="descripcion-manga"&gt;Kyoto en llamas&lt;/p&gt;
-                        &lt;h2&gt;{mostrarPrecio(11)}&lt;/h2&gt;
-                        &lt;button className="anadir-carrito-chico" onClick={() =&gt; agregarManga(11)}&gt;Añadir al carrito&lt;/button&gt;
-                    &lt;/div&gt;
-&nbsp;
-                    &lt;div className="recuadro-mangas-masvendidos"&gt;
-                        &lt;img src="img/Mangas/Saint seya the lost canva 01.jpg" alt="Manga" className="imagen-masvendido" /&gt;
-                        &lt;h1&gt;Saint seya: The lost canva 01&lt;/h1&gt;
-                        &lt;p className="descripcion-manga"&gt;Guerra Santa del Siglo XVIII&lt;/p&gt;
-                        &lt;h2&gt;{mostrarPrecio(10)}&lt;/h2&gt;
-                        &lt;button className="anadir-carrito-chico" onClick={() =&gt; agregarManga(10)}&gt;Añadir al carrito&lt;/button&gt;
-                    &lt;/div&gt;
-&nbsp;
-                    &lt;div className="recuadro-mangas-masvendidos"&gt;
-                        &lt;img src="img/Mangas/Shingeki 22.jpg" alt="Manga" className="imagen-masvendido" /&gt;
-                        &lt;h1&gt;Shingeki no kyojin 22&lt;/h1&gt;
-                        &lt;p className="descripcion-manga"&gt;Más allá de los muros&lt;/p&gt;
-                        &lt;h2&gt;{mostrarPrecio(9)}&lt;/h2&gt;
-                        &lt;button className="anadir-carrito-chico" onClick={() =&gt; agregarManga(9)}&gt;Añadir al carrito&lt;/button&gt;
-                    &lt;/div&gt;
-&nbsp;
+                    {mangasMasVendidos.map((manga) =&gt; (
+                        &lt;TarjetaManga
+                            key={manga.id}
+                            manga={manga}
+                            onAnadirCarrito={manejarAnadirCarrito}
+                            className="recuadro-mangas-masvendidos"
+                        /&gt;
+                    ))}
                 &lt;/div&gt;
             &lt;/section&gt;
 &nbsp;
-            {/* Opiniones */}
             &lt;section&gt;
                 &lt;h1 className="titulo-seccion titulo-reviews"&gt;&lt;span&gt;Reviews de nuestros clientes&lt;/span&gt;&lt;/h1&gt;
             &lt;/section&gt;
@@ -895,7 +643,6 @@ function Home() {
                     &lt;/div&gt;
                 &lt;/div&gt;
             &lt;/section&gt;
-&nbsp;
         &lt;/main&gt;
     );
 }
@@ -907,7 +654,7 @@ export default Home;</pre></td></tr></table></pre>
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-11-04T22:04:54.875Z
+                at 2026-12-03T06:34:13.182Z
             </div>
         <script src="../../prettify.js"></script>
         <script>
